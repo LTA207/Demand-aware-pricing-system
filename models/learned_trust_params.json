@@ -1,0 +1,29 @@
+{
+  "hr_hc_reward": 0.1436350297118406,
+  "hr_mc_reward": 0.19162143208968577,
+  "hr_lc_reward": 0.11247915185359669,
+  "mr_hc_penalty": 0.05986584841970366,
+  "mr_mc_penalty": 0.04028242325751675,
+  "mr_lc_penalty": 0.0733991780504304,
+  "lr_hc_penalty": 0.3232334448672798,
+  "lr_mc_penalty": 0.5531616510212273,
+  "lr_lc_penalty": 0.3803345035229626,
+  "sim_data_penalty": 0.22701814444901136,
+  "price_penalty_multiplier": 0.5102922471479012,
+  "discount_in_range_reward": 0.0972918866945795,
+  "discount_out_range_penalty_rate": 4.329770563201687,
+  "discount_out_range_max_penalty": 0.7637017332034828,
+  "top_store_reward": 0.035455495408994085,
+  "non_top_store_penalty": 0.15502135295603015,
+  "weight_review": 0.2912726728878613,
+  "weight_price": 0.28118910790805945,
+  "weight_discount": 0.13638900372842316,
+  "weight_store": 0.10824582803960839,
+  "weight_neigh": 0.14177793420835694,
+  "_metadata": {
+    "best_auc": 0.9645993545528991,
+    "n_trials": 50,
+    "n_cv_folds": 3,
+    "timestamp": "2025-12-18T14:29:50.752085"
+  }
+}

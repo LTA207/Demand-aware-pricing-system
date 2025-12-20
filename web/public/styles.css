@@ -1,0 +1,589 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    color: white;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    font-size: 2.5em;
+    margin-bottom: 10px;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+header p {
+    font-size: 1.1em;
+    opacity: 0.9;
+}
+
+.content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.form-section, .result-section {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+h2 {
+    color: #667eea;
+    margin-bottom: 20px;
+    font-size: 1.8em;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+    color: #333;
+    font-weight: 600;
+}
+
+label .required {
+    color: #e74c3c;
+    font-weight: bold;
+}
+
+label .optional {
+    color: #999;
+    font-weight: normal;
+    font-size: 0.9em;
+}
+
+small {
+    display: block;
+    margin-top: 5px;
+    color: #666;
+    font-size: 0.85em;
+    font-style: italic;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 1em;
+    transition: border-color 0.3s;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #667eea;
+}
+
+.btn-predict {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.2em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-predict:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.btn-predict:active {
+    transform: translateY(0);
+}
+
+.result-box {
+    display: grid;
+    gap: 20px;
+}
+
+.result-item {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 10px;
+    border-left: 4px solid #667eea;
+}
+
+.result-item.highlight {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+    border-left: 4px solid #2ecc71;
+}
+
+.result-item.highlight h3 {
+    color: #27ae60;
+}
+
+.result-item.highlight .big-number {
+    color: #27ae60;
+    font-size: 2.5em;
+}
+
+.result-item h3 {
+    color: #667eea;
+    margin-bottom: 10px;
+    font-size: 1.2em;
+}
+
+.big-number {
+    font-size: 2em;
+    font-weight: bold;
+    color: #2ecc71;
+}
+
+.positive {
+    color: #2ecc71;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.negative {
+    color: #e74c3c;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.warning {
+    color: #f39c12;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.sales-class {
+    font-size: 1.8em;
+    font-weight: bold;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.sales-class.low {
+    background: #ffe5e5;
+    color: #e74c3c;
+}
+
+.sales-class.medium {
+    background: #fff3cd;
+    color: #f39c12;
+}
+
+.sales-class.high {
+    background: #d4edda;
+    color: #2ecc71;
+}
+
+.error-box {
+    background: #ffe5e5;
+    border-left: 4px solid #e74c3c;
+    padding: 15px;
+    border-radius: 8px;
+    color: #c0392b;
+}
+
+.result-item.warning {
+    background: #fff3cd;
+    border-left: 4px solid #f39c12;
+}
+
+.result-item.warning h3 {
+    color: #f39c12;
+}
+
+.result-item.warning p {
+    color: #856404;
+    font-size: 0.9em;
+}
+
+.result-item.error {
+    background: #ffe5e5;
+    border-left: 4px solid #e74c3c;
+}
+
+.result-item.error h3 {
+    color: #e74c3c;
+}
+
+.result-item.error p {
+    color: #c0392b;
+    font-size: 0.9em;
+}
+
+.result-item.recommendation {
+    padding: 25px;
+    font-size: 1.1em;
+}
+
+.result-item.recommendation.good {
+    background: #d4edda;
+    border-left: 4px solid #2ecc71;
+}
+
+.result-item.recommendation.good h3 {
+    color: #27ae60;
+}
+
+.result-item.recommendation.good p {
+    color: #155724;
+}
+
+.result-item.recommendation.warning {
+    background: #fff3cd;
+    border-left: 4px solid #f39c12;
+}
+
+.result-item.recommendation.warning h3 {
+    color: #f39c12;
+}
+
+.result-item.recommendation.warning p {
+    color: #856404;
+}
+
+.result-item.recommendation.danger {
+    background: #ffe5e5;
+    border-left: 4px solid #e74c3c;
+}
+
+.result-item.recommendation.danger h3 {
+    color: #e74c3c;
+}
+
+.result-item.recommendation.danger p {
+    color: #c0392b;
+}
+
+.placeholder {
+    text-align: center;
+    padding: 40px;
+    color: #999;
+    font-size: 1.1em;
+}
+
+.similar-products {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    border: 2px solid #e0e0e0;
+    margin-top: 10px;
+}
+
+.similar-products h3 {
+    color: #667eea;
+    margin-bottom: 15px;
+    font-size: 1.3em;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.similar-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9em;
+}
+
+.similar-table thead {
+    background: #667eea;
+    color: white;
+}
+
+.similar-table th {
+    padding: 12px 8px;
+    text-align: left;
+    font-weight: 600;
+}
+
+.similar-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.similar-table tbody tr:hover {
+    background: #f8f9fa;
+}
+
+.similar-table .product-name {
+    max-width: 250px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 500;
+    color: #333;
+}
+
+.similar-table .price {
+    font-weight: 600;
+    color: #27ae60;
+}
+
+.similar-table .sold {
+    font-weight: 600;
+    color: #3498db;
+}
+
+.similar-table .rating {
+    color: #f39c12;
+}
+
+.similar-table .category {
+    font-size: 0.85em;
+    color: #666;
+}
+
+.price-range {
+    font-size: 1.3em;
+    font-weight: 600;
+    color: #3498db;
+}
+
+.prob-value {
+    font-size: 1.8em;
+    font-weight: bold;
+}
+
+.discount-value {
+    font-size: 1.5em;
+    font-weight: bold;
+    color: #e74c3c;
+}
+
+/* Strategy Selection Styles */
+.strategy-group {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border: 2px solid #dee2e6;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 25px 0;
+}
+
+.strategy-group label {
+    color: #495057;
+    font-size: 1.1em;
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.strategy-info {
+    margin-top: 15px;
+}
+
+.strategy-desc {
+    background: #fff;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #667eea;
+    font-size: 0.95em;
+    color: #495057;
+    margin-bottom: 10px;
+}
+
+.strategy-details {
+    margin-top: 10px;
+}
+
+.strategy-detail {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+    font-size: 0.9em;
+    color: #6c757d;
+    line-height: 1.4;
+}
+
+.strategy-detail strong {
+    color: #495057;
+}
+
+/* Strategy Badge */
+.strategy-used {
+    background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+    border-left: 4px solid #2196f3;
+}
+
+.strategy-badge {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.95em;
+}
+
+.strategy-badge.aggressive {
+    background: #ffebee;
+    color: #d32f2f;
+    border: 2px solid #ffcdd2;
+}
+
+.strategy-badge.balanced {
+    background: #fff3e0;
+    color: #f57c00;
+    border: 2px solid #ffcc02;
+}
+
+.strategy-badge.conservative {
+    background: #e8f5e9;
+    color: #388e3c;
+    border: 2px solid #a5d6a7;
+}
+
+/* Recommendation Metrics */
+.recommendation-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(0,0,0,0.1);
+}
+
+.recommendation-metrics .metric {
+    background: rgba(255,255,255,0.7);
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 0.85em;
+    color: #495057;
+}
+
+.recommendation-metrics .metric strong {
+    color: #212529;
+}
+
+/* Enhanced Button */
+.btn-predict {
+    background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    font-size: 1.3em;
+    padding: 18px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+}
+
+.btn-predict:hover {
+    background: linear-gradient(135deg, #218838 0%, #1abc9c 100%);
+    box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+}
+
+/* Confidence Score */
+.confidence-value {
+    font-size: 1.6em;
+    font-weight: bold;
+}
+
+.confidence-value.positive {
+    color: #28a745;
+}
+
+.confidence-value.warning {
+    color: #ffc107;
+}
+
+.confidence-value.negative {
+    color: #dc3545;
+}
+
+/* Price Information Styles */
+.price-info {
+    background: rgba(255,255,255,0.7);
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #3498db;
+}
+
+.price-info p {
+    margin: 8px 0;
+    font-size: 1em;
+    color: #2c3e50;
+}
+
+.price-info strong {
+    color: #2980b9;
+    font-weight: 600;
+}
+
+.discount-current {
+    color: #e74c3c;
+    font-weight: bold;
+    font-size: 1.1em;
+}
+
+.no-discount {
+    color: #7f8c8d;
+    font-style: italic;
+    font-size: 0.95em;
+}
+
+/* Enhanced form styling for dual price inputs */
+.form-group:has(#original_price) {
+    background: linear-gradient(135deg, #fff9e6 0%, #fff3cd 100%);
+    border: 2px solid #ffc107;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.form-group:has(#price_to_test) {
+    background: linear-gradient(135deg, #e8f5e9 0%, #d4edda 100%);
+    border: 2px solid #28a745;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+@media (max-width: 768px) {
+    .content {
+        grid-template-columns: 1fr;
+    }
+    
+    header h1 {
+        font-size: 1.8em;
+    }
+
+    .similar-table {
+        font-size: 0.8em;
+    }
+
+    .similar-table th,
+    .similar-table td {
+        padding: 8px 4px;
+    }
+    
+    .strategy-group {
+        padding: 15px;
+        margin: 20px 0;
+    }
+    
+    .recommendation-metrics {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .recommendation-metrics .metric {
+        text-align: center;
+    }
+}
+

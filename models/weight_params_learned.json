@@ -1,0 +1,17 @@
+{
+  "w_min": 0.3,
+  "w_price_scale": 1.8,
+  "w_disc_scale": 4.0,
+  "w_final_min": 0.15,
+  "price_quantile_low": 0.25,
+  "price_quantile_high": 0.75,
+  "discount_quantile_low": 0.25,
+  "discount_quantile_high": 0.75,
+  "sold_threshold": 100,
+  "rf_n_estimators": 200,
+  "comment_log_scale": 4.5,
+  "high_rating_threshold": 4.5,
+  "medium_rating_threshold": 3.5,
+  "high_comment_threshold": 50,
+  "medium_comment_threshold": 20
+}

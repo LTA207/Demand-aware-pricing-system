@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tối ưu Giá Bán Sản phẩm</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>💰 Hệ thống Tối ưu Giá Bán Sản phẩm</h1>
+            <p>Nhập giá gốc và giá hiện tại, AI sẽ phân tích và đề xuất giá tối ưu theo 3 chiến lược kinh doanh</p>
+        </header>
+
+        <div class="content">
+            <div class="form-section">
+                <h2>Thông tin Sản phẩm</h2>
+                <form action="/predict" method="POST">
+                    <div class="form-group">
+                        <label for="name">Tên sản phẩm:</label>
+                        <input 
+                            type="text" 
+                            id="name" 
+                            name="name" 
+                            required 
+                            placeholder="Ví dụ: Áo thun nam cotton"
+                            value="<%= typeof formData !== 'undefined' ? formData.name : '' %>"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Danh mục:</label>
+                        <select id="category" name="category" required>
+                            <option value="">-- Chọn danh mục --</option>
+                            <% categories.forEach(cat => { %>
+                                <option value="<%= cat %>" 
+                                    <%= typeof formData !== 'undefined' && formData.category === cat ? 'selected' : '' %>>
+                                    <%= cat %>
+                                </option>
+                            <% }); %>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="store_name">Tên cửa hàng:</label>
+                        <input 
+                            type="text" 
+                            id="store_name" 
+                            name="store_name" 
+                            required 
+                            placeholder="Ví dụ: Shop ABC"
+                            value="<%= typeof formData !== 'undefined' ? formData.store_name : '' %>"
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="original_price">Giá gốc trước khi giảm (VNĐ): <span class="required">*</span></label>
+                        <input
+                            type="number"
+                            id="original_price"
+                            name="original_price"
+                            required
+                            min="1000"
+                            step="1"
+                            placeholder="Ví dụ: 200000"
+                            value="<%= typeof formData !== 'undefined' ? formData.original_price : '' %>"
+                        >
+                        <small>Giá niêm yết ban đầu hoặc giá nhập hàng</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="price_to_test">Giá bán thực tế (VNĐ): <span class="optional">(Tùy chọn)</span></label>
+                        <input
+                            type="number"
+                            id="price_to_test"
+                            name="price_to_test"
+                            min="1000"
+                            step="1"
+                            placeholder="Ví dụ: 150600 (để trống nếu chưa có giá bán)"
+                            value="<%= typeof formData !== 'undefined' ? formData.price_to_test : '' %>"
+                        >
+                        <small>Để trống nếu bạn chưa có giá bán cụ thể. Hệ thống sẽ đề xuất giá tối ưu.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rating">Đánh giá (1-5): <span class="optional">(Tùy chọn)</span></label>
+                        <input
+                            type="number"
+                            id="rating"
+                            name="rating"
+                            min="1"
+                            max="5"
+                            step="0.1"
+                            placeholder="Ví dụ: 4.5 (để trống nếu sản phẩm mới)"
+                            value="<%= typeof formData !== 'undefined' ? formData.rating : '' %>"
+                        >
+                        <small>Để trống nếu sản phẩm chưa có đánh giá</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="comment_count">Số lượng bình luận: <span class="optional">(Tùy chọn)</span></label>
+                        <input
+                            type="number"
+                            id="comment_count"
+                            name="comment_count"
+                            min="0"
+                            placeholder="Ví dụ: 100 (để trống nếu sản phẩm mới)"
+                            value="<%= typeof formData !== 'undefined' ? formData.comment_count : '' %>"
+                        >
+                        <small>Để trống nếu sản phẩm chưa có bình luận</small>
+                    </div>
+
+                    <div class="form-group strategy-group">
+                        <label for="strategy">🎯 Mục tiêu kinh doanh:</label>
+                        <select id="strategy" name="strategy" required>
+                            <option value="aggressive" 
+                                <%= typeof formData !== 'undefined' && formData.strategy === 'aggressive' ? 'selected' : '' %>>
+                                Aggressive - Tối đa hóa tỷ lệ bán
+                            </option>
+                            <option value="balanced" 
+                                <%= typeof formData !== 'undefined' && formData.strategy === 'balanced' ? 'selected' : '' %>>
+                                Balance - Cân bằng tỷ lệ bán và doanh thu
+                            </option>
+                            <option value="conservative" 
+                                <%= typeof formData !== 'undefined' && formData.strategy === 'conservative' ? 'selected' : '' %>>
+                                Conservative - Tối đa hóa doanh thu
+                            </option>
+                        </select>
+                        <div class="strategy-info">
+                            <div class="strategy-desc" id="strategy-desc">
+                                <strong>Cân bằng:</strong> Tối ưu doanh thu kỳ vọng, cân bằng giữa lợi nhuận và khả năng bán hàng
+                            </div>
+                            <div class="strategy-details">
+                                <div class="strategy-detail" data-strategy="balanced">
+                                    <strong>🎯 Mục tiêu:</strong> Kinh doanh bình thường, cân bằng rủi ro<br>
+                                    <strong>📊 Tối ưu:</strong> Doanh thu kỳ vọng (xác suất × giá)<br>
+                                    <strong>⚠️ Rủi ro:</strong> Lỗ tối đa 10%
+                                </div>
+                                <div class="strategy-detail" data-strategy="aggressive" style="display: none;">
+                                    <strong>🎯 Mục tiêu:</strong> Thanh lý, bán nhanh, hàng tồn kho<br>
+                                    <strong>📊 Tối ưu:</strong> Xác suất bán cao nhất<br>
+                                    <strong>⚠️ Rủi ro:</strong> Chấp nhận lỗ tối đa 50%
+                                </div>
+                                <div class="strategy-detail" data-strategy="conservative" style="display: none;">
+                                    <strong>🎯 Mục tiêu:</strong> Tối ưu lợi nhuận, hàng cao cấp<br>
+                                    <strong>📊 Tối ưu:</strong> Lợi nhuận tuyệt đối cao nhất<br>
+                                    <strong>⚠️ Rủi ro:</strong> Có thể giảm tỷ lệ bán để bảo vệ margin
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-predict">🔮 Dự đoán Giá Tối Ưu</button>
+                </form>
+            </div>
+
+            <div class="result-section">
+                <h2>Kết quả Dự đoán</h2>
+                
+                <% if (error) { %>
+                    <div class="error-box">
+                        <strong>❌ Lỗi:</strong> <%= error %>
+                    </div>
+                <% } %>
+
+                <% if (result) { %>
+                    <div class="result-box">
+                        <!-- Warning for new products -->
+                        <% if (result.is_new_product && result.warning) { %>
+                        <div class="result-item warning">
+                            <h3>⚠️ Lưu ý</h3>
+                            <p><%= result.warning %></p>
+                            <small>Để tăng độ chính xác, hãy cung cấp số lượng bình luận và đánh giá thực tế (nếu có).</small>
+                        </div>
+                        <% } %>
+                        
+                        <% if (result.recommended_price) { %>
+                            <!-- Market Information -->
+                            <div class="result-item">
+                                <h3>📊 THÔNG TIN THỊ TRƯỜNG (Chung cho cả 3 chiến lược)</h3>
+                                <hr style="border: 1px solid #ddd; margin: 10px 0;">
+                                <div style="margin-top: 15px;">
+                                    <h4 style="margin-bottom: 8px;">📈 KHOẢNG GIÁ THỊ TRƯỜNG:</h4>
+                                    <p style="margin: 5px 0; padding-left: 20px;"><strong>Thấp nhất:</strong> <%= new Intl.NumberFormat('vi-VN').format(result.market_low) %> VNĐ</p>
+                                    <p style="margin: 5px 0; padding-left: 20px;"><strong>Cao nhất:</strong> <%= new Intl.NumberFormat('vi-VN').format(result.market_high) %> VNĐ</p>
+                                    <p style="margin: 5px 0; padding-left: 20px;"><strong>Trung bình:</strong> <%= new Intl.NumberFormat('vi-VN').format(result.market_avg || Math.round((result.market_low + result.market_high) / 2)) %> VNĐ</p>
+                                </div>
+                                <div style="margin-top: 15px;">
+                                    <h4 style="margin-bottom: 8px;">📉 KHOẢNG % GIẢM GIÁ THỊ TRƯỜNG:</h4>
+                                    <p style="margin: 5px 0; padding-left: 20px;"><strong>Thấp nhất:</strong> <%= result.market_discount_low.toFixed(2) %>%</p>
+                                    <p style="margin: 5px 0; padding-left: 20px;"><strong>Cao nhất:</strong> <%= result.market_discount_high.toFixed(2) %>%</p>
+                                    <p style="margin: 5px 0; padding-left: 20px;"><strong>Trung bình:</strong> <%= (result.market_discount_avg || ((result.market_discount_low + result.market_discount_high) / 2)).toFixed(2) %>%</p>
+                                </div>
+                                <small style="display: block; margin-top: 10px;">Dựa trên sản phẩm tương tự</small>
+                            </div>
+
+                            <!-- Input Price Information -->
+                            <div class="result-item">
+                                <h3>💰 Thông tin giá nhập</h3>
+                                <div class="price-info">
+                                    <p><strong>Giá gốc:</strong> <%= new Intl.NumberFormat('vi-VN').format(result.original_price) %> VNĐ</p>
+                                    <% if (result.has_current_price) { %>
+                                        <p><strong>Giá bán hiện tại:</strong> <%= new Intl.NumberFormat('vi-VN').format(result.price_to_test) %> VNĐ</p>
+                                        <p><strong>% Giảm giá hiện tại:</strong> <span class="discount-current"><%= result.user_discount_percent.toFixed(1) %>%</span></p>
+                                    <% } else { %>
+                                        <p class="no-discount">Chưa có giá bán cụ thể</p>
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <!-- Probability at Current/Original Price -->
+                            <div class="result-item">
+                                <% if (result.has_current_price) { %>
+                                    <h3>📆 Xác suất bán > 100 ở giá hiện tại</h3>
+                                    <p class="prob-value <%= (result.prob_at_input_price_trusted || result.prob_at_input_price) > 0.5 ? 'positive' : 'negative' %>">
+                                        <%= ((result.prob_at_input_price_trusted || result.prob_at_input_price) * 100).toFixed(2) %>%
+                                    </p>
+                                    <small>Giá bán hiện tại: <%= new Intl.NumberFormat('vi-VN').format(result.price_to_test) %> VNĐ</small>
+                                <% } else { %>
+                                    <h3>📊 Xác suất bán > 100 nếu bán ở giá gốc</h3>
+                                    <p class="prob-value <%= (result.prob_at_input_price_trusted || result.prob_at_input_price) > 0.5 ? 'positive' : 'negative' %>">
+                                        <%= ((result.prob_at_input_price_trusted || result.prob_at_input_price) * 100).toFixed(2) %>%
+                                    </p>
+                                    <small>Giá gốc: <%= new Intl.NumberFormat('vi-VN').format(result.original_price) %> VNĐ (chưa giảm giá)</small>
+                                <% } %>
+                            </div>
+
+                            <!-- Strategy Used -->
+                            <% if (result.strategy_used) { %>
+                            <div class="result-item strategy-used">
+                                <h3>🎯 Chiến lược được áp dụng</h3>
+                                <p class="strategy-badge <%= result.strategy_used %>">
+                                    <% if (result.strategy_used === 'aggressive') { %>
+                                        Aggressive - Tối đa hóa tỷ lệ bán
+                                    <% } else if (result.strategy_used === 'conservative') { %>
+                                        Conservative - Tối đa hóa doanh thu
+                                    <% } else { %>
+                                        Balance - Cân bằng tỷ lệ bán và doanh thu
+                                    <% } %>
+                                </p>
+                            </div>
+                            <% } %>
+
+                            <!-- Main Recommendation -->
+                            <div class="result-item highlight">
+                                <h3>💰 Giá đề xuất (tối ưu)</h3>
+                                <p class="big-number"><%= new Intl.NumberFormat('vi-VN').format(result.recommended_price) %> VNĐ</p>
+                                <small>
+                                    <% if (result.strategy_used === 'aggressive') { %>
+                                        Giá tối ưu để bán nhanh nhất
+                                    <% } else if (result.strategy_used === 'conservative') { %>
+                                        Giá tối ưu để lợi nhuận cao nhất
+                                    <% } else { %>
+                                        Giá tối ưu để doanh thu cao nhất
+                                    <% } %>
+                                </small>
+                            </div>
+
+                            <!-- Discount -->
+                            <div class="result-item">
+                                <h3>🏷️ Giảm giá dự kiến (%)</h3>
+                                <p class="discount-value">
+                                    <%= result.expected_discount_percent > 0 ? result.expected_discount_percent.toFixed(2) : '0.00' %>%
+                                </p>
+                                <small>
+                                    <%= result.expected_discount_percent > 0 ? 
+                                        'Giảm ' + new Intl.NumberFormat('vi-VN').format(result.original_price - result.recommended_price) + ' VNĐ' :
+                                        'Không giảm giá (giá bán cao hơn giá gốc)'
+                                    %>
+                                </small>
+                            </div>
+
+                            <!-- Sales Probability at Recommended Price -->
+                            <div class="result-item">
+                                <h3>📈 Xác suất bán >100 ở giá đề xuất</h3>
+                                <p class="big-number <%= result.prob_sold_well_at_recommended > 0.5 ? 'positive' : 'negative' %>">
+                                    <%= (result.prob_sold_well_at_recommended * 100).toFixed(2) %>%
+                                </p>
+                                <small><%= result.sales_assessment %></small>
+                            </div>
+                            
+                            <!-- ✅ NÂNG CẤP 4: Confidence Score -->
+                            <% if (result.confidence_score !== undefined) { %>
+                            <div class="result-item">
+                                <h3>🎯 Độ tin cậy dự đoán</h3>
+                                <p class="confidence-value <%= result.confidence_score > 0.7 ? 'positive' : result.confidence_score > 0.4 ? 'warning' : 'negative' %>">
+                                    <%= (result.confidence_score * 100).toFixed(1) %>%
+                                </p>
+                                <small>
+                                    <% if (result.confidence_score > 0.7) { %>
+                                        ✅ Độ tin cậy cao - Sản phẩm tương tự rất giống
+                                    <% } else if (result.confidence_score > 0.4) { %>
+                                        ⚠️ Độ tin cậy trung bình - Cân nhắc thêm dữ liệu
+                                    <% } else { %>
+                                        ❌ Độ tin cậy thấp - Sản phẩm khác biệt nhiều
+                                    <% } %>
+                                    <% if (result.similarity_distance) { %>
+                                        (Distance: <%= result.similarity_distance.toFixed(3) %>)
+                                    <% } %>
+                                </small>
+                            </div>
+                            <% } %>
+
+                            <!-- Similar Products -->
+                            <% if (result.similar_products && result.similar_products.length > 0) { %>
+                            <div class="similar-products">
+                                <h3>🔍 Các sản phẩm tương tự</h3>
+                                <div class="table-wrapper">
+                                    <table class="similar-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Tên sản phẩm</th>
+                                                <th>Giá</th>
+                                                <th>Đã bán</th>
+                                                <th>Bình luận</th>
+                                                <th>Đánh giá</th>
+                                                <th>Danh mục</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <% result.similar_products.forEach(product => { %>
+                                                <tr>
+                                                    <td class="product-name"><%= product.name %></td>
+                                                    <td class="price"><%= new Intl.NumberFormat('vi-VN').format(product.price) %></td>
+                                                    <td class="sold"><%= new Intl.NumberFormat('vi-VN').format(product.sold) %></td>
+                                                    <td><%= product.comment_count %></td>
+                                                    <td class="rating">⭐<%= product.rating %></td>
+                                                    <td class="category"><%= product.category_group %></td>
+                                                </tr>
+                                            <% }); %>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <% } %>
+
+                            <!-- Fallback Warning -->
+                            <% if (result.fallback_used) { %>
+                            <div class="result-item warning">
+                                <h3>⚠️ Lưu ý</h3>
+                                <p>Không tìm thấy giá tối ưu tốt hơn giá nhập. Đã chọn giá có doanh thu kỳ vọng cao nhất.</p>
+                            </div>
+                            <% } %>
+                        <% } %>
+
+                        <% if (result.stage1_error || result.stage2_error) { %>
+                            <div class="result-item error">
+                                <h3>❌ Lỗi</h3>
+                                <% if (result.stage1_error) { %>
+                                    <p><strong>Stage 1:</strong> <%= result.stage1_error %></p>
+                                <% } %>
+                                <% if (result.stage2_error) { %>
+                                    <p><strong>Stage 2:</strong> <%= result.stage2_error %></p>
+                                <% } %>
+                            </div>
+                        <% } %>
+                    </div>
+                <% } else if (!error) { %>
+                    <div class="placeholder">
+                        <p>💡 Nhập giá gốc và giá bán hiện tại (nếu có)</p>
+                        <p>🤖 AI sẽ phân tích và đề xuất giá bán tối ưu dựa trên 3 chiến lược</p>
+                        <p>📆 Rating và comment_count là tùy chọn (để trống nếu sản phẩm mới)</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Handle strategy selection change
+        document.getElementById('strategy').addEventListener('change', function() {
+            const strategy = this.value;
+            const descElement = document.getElementById('strategy-desc');
+            const detailElements = document.querySelectorAll('.strategy-detail');
+            
+            // Hide all strategy details
+            detailElements.forEach(el => el.style.display = 'none');
+            
+            // Show selected strategy detail
+            const selectedDetail = document.querySelector(`[data-strategy="${strategy}"]`);
+            if (selectedDetail) {
+                selectedDetail.style.display = 'block';
+            }
+            
+            // Update description
+            const descriptions = {
+                'aggressive': '<strong>Aggressive:</strong> Tối đa hóa xác suất bán, chấp nhận lỗ để bán nhanh (thanh lý, tồn kho)',
+                'balanced': '<strong>Balance:</strong> Tối ưu doanh thu kỳ vọng, cân bằng giữa lợi nhuận và khả năng bán hàng',
+                'conservative': '<strong>Conservative:</strong> Tối đa hóa doanh thu, bảo vệ margin ngay cả khi giảm tỷ lệ bán'
+            };
+            
+            descElement.innerHTML = descriptions[strategy] || descriptions['aggressive'];
+        });
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('strategy').dispatchEvent(new Event('change'));
+        });
+    </script>
+</body>
+</html>
+
