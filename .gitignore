@@ -42,3 +42,5 @@ logs/
 .env
 .env.local
 
+backup_code/
+

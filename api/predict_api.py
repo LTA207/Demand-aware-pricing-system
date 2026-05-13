@@ -38,7 +38,7 @@ def load_models():
         # Load model artifacts
         artifacts_path = './models/model_artifacts.pkl'
         if os.path.exists(artifacts_path):
-            print("📦 Loading model artifacts...")
+            print(" Loading model artifacts...")
             artifacts = joblib.load(artifacts_path)
 
             # Extract artifacts
@@ -57,22 +57,22 @@ def load_models():
             NN_SIMILAR_K = artifacts['NN_SIMILAR_K']
             embs_train = artifacts.get('embs_train')
 
-            print("✅ Model artifacts loaded successfully")
+            print(" Model artifacts loaded successfully")
             print(f"   Categories: {len(major_categories)}")
             print(f"   Top stores: {len(top_stores)}")
             print(f"   Train samples: {len(df_train_full)}")
 
             # Load SBERT model
-            print(f"📥 Loading SBERT model: {artifacts['embed_model_name']}")
+            print(f" Loading SBERT model: {artifacts['embed_model_name']}")
             embed_model = SentenceTransformer(artifacts['embed_model_name'])
-            print("✅ SBERT model loaded successfully")
+            print(" SBERT model loaded successfully")
 
         else:
-            print(f"⚠️ Model artifacts not found at {artifacts_path}")
+            print(f" Model artifacts not found at {artifacts_path}")
             print("   Please run: python train_and_save_model.py")
 
     except Exception as e:
-        print(f"❌ Error loading models: {e}")
+        print(f" Error loading models: {e}")
         import traceback
         traceback.print_exc()
 
@@ -598,7 +598,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
         disc_price_low, disc_price_high = disc_price_high, disc_price_low
 
     # 5) XÂY DỰNG CANDIDATE PRICE RANGE dựa trên outlier severity VÀ strategy
-    print(f"\n🎯 BASE RANGE CALCULATION (outlier_severity={outlier_severity}):")
+    print(f"\n BASE RANGE CALCULATION (outlier_severity={outlier_severity}):")
     
     if outlier_severity == 'heavy':
         # OUTLIER NẶNG → Không tin market price range, ưu tiên discount range
@@ -647,7 +647,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
     print(f"   Base range: {base_low:,.0f} - {base_high:,.0f} VNĐ")
     
     # MỞ RỘNG RANGE THEO STRATEGY - ÁP DỤNG CHO TẤT CẢ TRƯỜNG HỢP
-    print(f"\n🎯 STRATEGY EXPANSION ({strategy.upper()}):")
+    print(f"\n STRATEGY EXPANSION ({strategy.upper()}):")
     if strategy == 'aggressive':
         # AGGRESSIVE: Mở rộng NHIỀU về phía LOW (giá thấp để tăng tỷ lệ bán)
         print(f"   Expanding toward LOW: -30% low / -20% high")
@@ -667,7 +667,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
 
     # Duyệt tất cả giá trị với bước nhảy 5,000 VNĐ như notebook
     candidate_prices = np.arange(cand_low, cand_high + 5000, 5000)
-    print(f"\n   📊 Candidate price range ({strategy.upper()}):")
+    print(f"\n    Candidate price range ({strategy.upper()}):")
     print(f"      From: {cand_low:,.0f} VNĐ")
     print(f"      To: {cand_high:,.0f} VNĐ")
     print(f"      Total candidates: {len(candidate_prices):,} giá trị")
@@ -791,7 +791,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
     prob_input_trusted *= outlier_penalty
     prob_input_trusted = float(max(0.01, min(0.999, prob_input_trusted)))
     
-    print(f"\n   📊 Baseline (price_to_test = {user_price:,.0f} VNĐ):")
+    print(f"\n    Baseline (price_to_test = {user_price:,.0f} VNĐ):")
     print(f"      prob_input (raw): {prob_input:.4f}")
     print(f"      prob_input_trusted (after trust): {prob_input_trusted:.4f}")
     print(f"      trust_user: {trust_user:.4f}")
@@ -819,7 +819,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
         
         # Log sample evaluations
         if p in log_prices:
-            print(f"\n   🔍 Evaluating price {p:,.0f} VNĐ (discount={discount_p:.1%})...")
+            print(f"\n    Evaluating price {p:,.0f} VNĐ (discount={discount_p:.1%})...")
 
         fv = prepare_input_features(name, store_name, category_group, float(p),
                                     comment_count=user_comment_count, rating=user_rating,
@@ -1043,21 +1043,21 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
         if strategy == 'balanced':
             if final_prob_scaled < prob_input_trusted:
                 if p in log_prices:
-                    print(f"      ❌ SKIP: final_prob < baseline ({final_prob_scaled:.4f} < {prob_input_trusted:.4f})")
+                    print(f"       SKIP: final_prob < baseline ({final_prob_scaled:.4f} < {prob_input_trusted:.4f})")
                 continue
         
         if p in log_prices:
-            print(f"      ✅ ADDED to valid_candidates")
+            print(f"       ADDED to valid_candidates")
 
         valid_candidates.append((
             float(p), prob, float(final_prob_scaled), final_expected_revenue, 
             discount_p, tr_cand, float(final_profit), float(profit_margin), float(final_expected_profit)
         ))
     
-    print(f"\n   📊 Valid candidates found: {len(valid_candidates)}")
+    print(f"\n    Valid candidates found: {len(valid_candidates)}")
     if len(valid_candidates) > 0:
         top_5 = sorted(valid_candidates, key=lambda x: x[2], reverse=True)[:5]
-        print(f"   🔝 Top 5 by probability:")
+        print(f"    Top 5 by probability:")
         for i, c in enumerate(top_5, 1):
             print(f"      {i}. Price: {c[0]:>10,.0f} | Prob: {c[2]:>6.1%} | Discount: {c[4]:>6.1%} | Margin: {c[7]:>7.1%}")
 
@@ -1068,7 +1068,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
             # - KHÔNG ràng buộc lỗ/lãi, chấp nhận mọi mức giá
             # - Chỉ chọn giá có xác suất bán cao nhất
             best = max(valid_candidates, key=lambda x: x[2])  # Max prob_scaled
-            print(f"\n   🔴 AGGRESSIVE - Best candidate selected:")
+            print(f"\n    AGGRESSIVE - Best candidate selected:")
             print(f"      Price: {best[0]:,.0f} VNĐ")
             print(f"      Prob: {best[2]:.1%}")
             print(f"      Discount: {best[4]:.1%}")
@@ -1329,7 +1329,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
         use_fallback = False
         fallback_reason = ""
         
-        print(f"\n   🔍 CHECKING FALLBACK for {strategy.upper()}:")
+        print(f"\n    CHECKING FALLBACK for {strategy.upper()}:")
         
         if strategy == 'aggressive':
             # Max tỷ lệ: Nếu prob không tốt hơn baseline → warning
@@ -1337,9 +1337,9 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
             if best_prob_scaled <= prob_input_trusted:
                 use_fallback = True
                 fallback_reason = f"Không tìm được giá cho tỷ lệ bán tốt hơn ({best_prob_scaled:.1%} ≤ {prob_input_trusted:.1%})"
-                print(f"      ⚠️  FALLBACK TRIGGERED: {fallback_reason}")
+                print(f"        FALLBACK TRIGGERED: {fallback_reason}")
             else:
-                print(f"      ✅ NO FALLBACK: best prob > baseline")
+                print(f"       NO FALLBACK: best prob > baseline")
         elif strategy == 'conservative':
             # Max doanh thu: Nếu revenue không tốt hơn baseline → warning  
             baseline_revenue = prob_input_trusted * user_price if user_price else 0
@@ -1347,9 +1347,9 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
             if best_rev <= baseline_revenue:
                 use_fallback = True
                 fallback_reason = f"Không tìm được giá cho doanh thu kỳ vọng tốt hơn ({best_rev:,.0f} ≤ {baseline_revenue:,.0f})"
-                print(f"      ⚠️  FALLBACK TRIGGERED: {fallback_reason}")
+                print(f"        FALLBACK TRIGGERED: {fallback_reason}")
             else:
-                print(f"      ✅ NO FALLBACK: best revenue > baseline")
+                print(f"       NO FALLBACK: best revenue > baseline")
         else:  # balanced
             # Balanced: So sánh balance score
             baseline_revenue = prob_input_trusted * user_price if user_price else 0
@@ -1362,13 +1362,13 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
             if best_balance_score <= baseline_balance_score:
                 use_fallback = True
                 fallback_reason = f"Không tìm được giá cân bằng tốt hơn (balance_score={best_balance_score:.3f} ≤ {baseline_balance_score:.3f})"
-                print(f"      ⚠️  FALLBACK TRIGGERED: {fallback_reason}")
+                print(f"        FALLBACK TRIGGERED: {fallback_reason}")
             else:
-                print(f"      ✅ NO FALLBACK: best balance score > baseline")
+                print(f"       NO FALLBACK: best balance score > baseline")
         
         if use_fallback:
             # FALLBACK: Sử dụng chính xác price_to_test
-            print(f"\n   ⚠️  FALLBACK ({strategy.upper()}): {fallback_reason}")
+            print(f"\n     FALLBACK ({strategy.upper()}): {fallback_reason}")
             print(f"       → Sử dụng chính xác price_to_test = {user_price:,.0f} VNĐ")
             best_price = float(user_price) if user_price else original_price
             best_discount = max(0.0, (original_price - best_price) / (original_price + 1e-9))
@@ -1602,7 +1602,7 @@ def predict():
         # CROSS-VALIDATION: Ensure constraints between strategies
         # ============================================================
         print(f"\n{'='*80}")
-        print(f"🔍 CROSS-VALIDATION: Kiểm tra ràng buộc giữa các chiến lược")
+        print(f" CROSS-VALIDATION: Kiểm tra ràng buộc giữa các chiến lược")
         print(f"{'='*80}")
         
         prob_agg = results['aggressive']['prob_sold_well_at_recommended']
@@ -1614,17 +1614,17 @@ def predict():
         revenue_bal = results['balanced']['expected_revenue_at_recommended']
         revenue_con = results['conservative']['expected_revenue_at_recommended']
         
-        print(f"\n📊 Kết quả ban đầu:")
+        print(f"\n Kết quả ban đầu:")
         print(f"   Tỷ lệ bán:    AGG={prob_agg:.1%} | BAL={prob_bal:.1%} | CON={prob_con:.1%} | Baseline={prob_baseline:.1%}")
         print(f"   Doanh thu KV:  AGG={revenue_agg:,.0f} | BAL={revenue_bal:,.0f} | CON={revenue_con:,.0f}")
         
         adjusted = False
         
         # Ràng buộc 1: AGG prob >= BAL prob >= CON prob
-        print(f"\n✓ Kiểm tra ràng buộc 1: Tỷ lệ bán AGG ≥ BAL ≥ CON")
+        print(f"\n Kiểm tra ràng buộc 1: Tỷ lệ bán AGG ≥ BAL ≥ CON")
         if prob_agg < prob_bal:
-            print(f"   ⚠️  VI PHẠM: AGGRESSIVE ({prob_agg:.1%}) < BALANCED ({prob_bal:.1%})")
-            print(f"   🔄 ĐIỀU CHỈNH: Sử dụng giá từ BALANCED cho AGGRESSIVE")
+            print(f"     VI PHẠM: AGGRESSIVE ({prob_agg:.1%}) < BALANCED ({prob_bal:.1%})")
+            print(f"    ĐIỀU CHỈNH: Sử dụng giá từ BALANCED cho AGGRESSIVE")
             print(f"      BALANCED prob ({prob_bal:.1%}) > baseline ({prob_baseline:.1%})")
             # Copy balanced result to aggressive
             results['aggressive']['recommended_price'] = results['balanced']['recommended_price']
@@ -1635,49 +1635,49 @@ def predict():
             results['aggressive']['profit_margin'] = results['balanced']['profit_margin']
             results['aggressive']['expected_profit'] = results['balanced']['expected_profit']
             results['aggressive']['trust_recommended'] = results['balanced']['trust_recommended']
-            print(f"      ✅ AGGRESSIVE mới: Giá={results['aggressive']['recommended_price']:,.0f} | Prob={results['aggressive']['prob_sold_well_at_recommended']:.1%}")
+            print(f"       AGGRESSIVE mới: Giá={results['aggressive']['recommended_price']:,.0f} | Prob={results['aggressive']['prob_sold_well_at_recommended']:.1%}")
             adjusted = True
         elif prob_bal < prob_con:
-            print(f"   ⚠️  VI PHẠM: BALANCED ({prob_bal:.1%}) < CONSERVATIVE ({prob_con:.1%})")
+            print(f"     VI PHẠM: BALANCED ({prob_bal:.1%}) < CONSERVATIVE ({prob_con:.1%})")
             # This shouldn't happen normally, but handle it
         else:
-            print(f"   ✅ ĐẠT: {prob_agg:.1%} ≥ {prob_bal:.1%} ≥ {prob_con:.1%}")
+            print(f"    ĐẠT: {prob_agg:.1%} ≥ {prob_bal:.1%} ≥ {prob_con:.1%}")
         
         # Ràng buộc 2: CON revenue >= BAL revenue >= AGG revenue
-        print(f"\n✓ Kiểm tra ràng buộc 2: Doanh thu KV CON ≥ BAL ≥ AGG")
+        print(f"\n Kiểm tra ràng buộc 2: Doanh thu KV CON ≥ BAL ≥ AGG")
         revenue_agg_new = results['aggressive']['expected_revenue_at_recommended']
         revenue_bal_new = results['balanced']['expected_revenue_at_recommended']
         revenue_con_new = results['conservative']['expected_revenue_at_recommended']
         
         if revenue_con_new >= revenue_bal_new >= revenue_agg_new:
-            print(f"   ✅ ĐẠT: {revenue_con_new:,.0f} ≥ {revenue_bal_new:,.0f} ≥ {revenue_agg_new:,.0f}")
+            print(f"    ĐẠT: {revenue_con_new:,.0f} ≥ {revenue_bal_new:,.0f} ≥ {revenue_agg_new:,.0f}")
         else:
-            print(f"   ⚠️  Không đạt hoàn toàn (có thể chấp nhận được)")
+            print(f"     Không đạt hoàn toàn (có thể chấp nhận được)")
         
         # Ràng buộc 3: AGG & BAL prob >= baseline
-        print(f"\n✓ Kiểm tra ràng buộc 3: AGG & BAL prob ≥ baseline")
+        print(f"\n Kiểm tra ràng buộc 3: AGG & BAL prob ≥ baseline")
         prob_agg_new = results['aggressive']['prob_sold_well_at_recommended']
         prob_bal_new = results['balanced']['prob_sold_well_at_recommended']
         
         if prob_agg_new >= prob_baseline and prob_bal_new >= prob_baseline:
-            print(f"   ✅ ĐẠT: AGG={prob_agg_new:.1%} & BAL={prob_bal_new:.1%} ≥ baseline={prob_baseline:.1%}")
+            print(f"    ĐẠT: AGG={prob_agg_new:.1%} & BAL={prob_bal_new:.1%} ≥ baseline={prob_baseline:.1%}")
         else:
             if prob_agg_new < prob_baseline:
-                print(f"   ⚠️  AGGRESSIVE ({prob_agg_new:.1%}) < baseline ({prob_baseline:.1%})")
+                print(f"     AGGRESSIVE ({prob_agg_new:.1%}) < baseline ({prob_baseline:.1%})")
             if prob_bal_new < prob_baseline:
-                print(f"   ⚠️  BALANCED ({prob_bal_new:.1%}) < baseline ({prob_baseline:.1%})")
+                print(f"     BALANCED ({prob_bal_new:.1%}) < baseline ({prob_baseline:.1%})")
         
         if adjusted:
-            print(f"\n🔧 Đã thực hiện điều chỉnh cross-validation")
-            print(f"\n📊 Kết quả sau điều chỉnh:")
+            print(f"\n Đã thực hiện điều chỉnh cross-validation")
+            print(f"\n Kết quả sau điều chỉnh:")
             print(f"   Tỷ lệ bán:    AGG={results['aggressive']['prob_sold_well_at_recommended']:.1%} | BAL={results['balanced']['prob_sold_well_at_recommended']:.1%} | CON={results['conservative']['prob_sold_well_at_recommended']:.1%}")
             print(f"   Doanh thu KV:  AGG={results['aggressive']['expected_revenue_at_recommended']:,.0f} | BAL={results['balanced']['expected_revenue_at_recommended']:,.0f} | CON={results['conservative']['expected_revenue_at_recommended']:,.0f}")
         else:
-            print(f"\n✅ Không cần điều chỉnh - Tất cả ràng buộc đều đạt")
+            print(f"\n Không cần điều chỉnh - Tất cả ràng buộc đều đạt")
         
         # Select the result based on user's requested strategy
         result = results[strategy]
-        print(f"\n🎯 Trả về kết quả cho strategy: {strategy.upper()}")
+        print(f"\n Trả về kết quả cho strategy: {strategy.upper()}")
 
         # ============================================================
         # FORMAT RESPONSE FOR API
@@ -1869,11 +1869,11 @@ def get_strategies():
 
 if __name__ == '__main__':
     print("=" * 80)
-    print("🚀 STARTING FLASK API SERVER - ENHANCED VERSION")
+    print(" STARTING FLASK API SERVER - ENHANCED VERSION")
     print("=" * 80)
     load_models()
     print("\n" + "=" * 80)
-    print("✅ Server ready!")
+    print(" Server ready!")
     print("   API endpoint: http://localhost:5000")
     print("   Health check: http://localhost:5000/health")
     print("=" * 80 + "\n")

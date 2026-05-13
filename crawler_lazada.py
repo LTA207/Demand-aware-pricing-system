@@ -24,10 +24,10 @@ def check_captcha(browser):
     try:
         captcha_element = browser.find_element(By.CSS_SELECTOR, "iframe[src*='captcha'], div.captcha-container")
         if captcha_element.is_displayed():
-            print("⚠️ CAPTCHA xuất hiện! Vui lòng giải quyết thủ công...")
+            print(" CAPTCHA xuất hiện! Vui lòng giải quyết thủ công...")
             while captcha_element.is_displayed():
                 time.sleep(2)
-            print("✅ CAPTCHA đã được giải quyết, tiếp tục crawl.")
+            print(" CAPTCHA đã được giải quyết, tiếp tục crawl.")
     except:
         pass
 

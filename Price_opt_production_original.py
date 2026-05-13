@@ -498,14 +498,14 @@ def compute_rating_factor(rating, comment_count):
 def compute_review_trust(comment_count, rating, sim_comment_avg, sim_rating_avg, is_from_sim=False):
     # Xác định giá trị comment và rating để dùng
     if is_from_sim or (comment_count is None and rating is None):
-        print(f"   ℹ️  Không có comment/rating thực tế → Sử dụng giá trị từ sản phẩm tương tự:")
+        print(f"   ℹ  Không có comment/rating thực tế → Sử dụng giá trị từ sản phẩm tương tự:")
         print(f"      Comment trung bình: {sim_comment_avg:.1f}")
         print(f"      Rating trung bình: {sim_rating_avg:.2f}/5.0")
         cc = sim_comment_avg
         rt = sim_rating_avg
         is_using_sim = True
     else:
-        print(f"   ✅ Sử dụng comment/rating thực tế từ sản phẩm:")
+        print(f"    Sử dụng comment/rating thực tế từ sản phẩm:")
         print(f"      Comment count: {comment_count}")
         print(f"      Rating: {rating:.2f}/5.0")
         cc = comment_count if comment_count is not None else 0
@@ -531,26 +531,26 @@ def compute_review_trust(comment_count, rating, sim_comment_avg, sim_rating_avg,
         penalty = 0.0
         if is_high_comment:
             reward = 0.15  # Thưởng 15%
-            print(f"      📊 Rating cao + Comment cao → THƯỞNG +15%")
+            print(f"       Rating cao + Comment cao → THƯỞNG +15%")
         elif is_medium_comment:
             reward = 0.10  # Thưởng 10%
-            print(f"      📊 Rating cao + Comment TB → THƯỞNG +10%")
+            print(f"       Rating cao + Comment TB → THƯỞNG +10%")
         else:  # low comment
             reward = 0.05  # Thưởng 5%
-            print(f"      📊 Rating cao + Comment thấp → THƯỞNG +5%")
+            print(f"       Rating cao + Comment thấp → THƯỞNG +5%")
             
     elif is_medium_rating:
         # Rating TB → Phạt nhẹ hoặc giữ nguyên
         reward = 0.0
         if is_high_comment:
             penalty = 0.0  # Giữ nguyên
-            print(f"      📊 Rating TB + Comment cao → GIỮ NGUYÊN")
+            print(f"       Rating TB + Comment cao → GIỮ NGUYÊN")
         elif is_medium_comment:
             penalty = 0.05  # Phạt 5%
-            print(f"      📊 Rating TB + Comment TB → PHẠT -5%")
+            print(f"       Rating TB + Comment TB → PHẠT -5%")
         else:  # low comment
             penalty = 0.10  # Phạt 10%
-            print(f"      📊 Rating TB + Comment thấp → PHẠT -10%")
+            print(f"       Rating TB + Comment thấp → PHẠT -10%")
             
     else:  # low rating
         # Rating thấp → PHẠT NẶNG
@@ -558,13 +558,13 @@ def compute_review_trust(comment_count, rating, sim_comment_avg, sim_rating_avg,
         reward = 0.0
         if is_high_comment:
             penalty = 0.50  # Phạt 50% - NẶNG NHẤT (nhiều người xác nhận tệ)
-            print(f"      📊 Rating thấp + Comment cao → PHẠT -50% (nhiều người xác nhận tệ)")
+            print(f"       Rating thấp + Comment cao → PHẠT -50% (nhiều người xác nhận tệ)")
         elif is_medium_comment:
             penalty = 0.40  # Phạt 40%
-            print(f"      📊 Rating thấp + Comment TB → PHẠT -40%")
+            print(f"       Rating thấp + Comment TB → PHẠT -40%")
         else:  # low comment
             penalty = 0.30  # Phạt 30% - NHẸ HƠN (ít người đánh giá, có thể ngẫu nhiên)
-            print(f"      📊 Rating thấp + Comment thấp → PHẠT -30% (ít người đánh giá)")
+            print(f"       Rating thấp + Comment thấp → PHẠT -30% (ít người đánh giá)")
     
     # BƯỚC 2: Áp dụng phạt/thưởng
     if is_high_rating:
@@ -575,7 +575,7 @@ def compute_review_trust(comment_count, rating, sim_comment_avg, sim_rating_avg,
     # BƯỚC 3: Phạt thêm nếu dùng sim data (không chắc chắn)
     if is_using_sim:
         trust_review = trust_review * 0.85  # Phạt 15% vì dùng ước lượng
-        print(f"      ⚠️  Phạt thêm -15% do sử dụng ước lượng từ sản phẩm tương tự")
+        print(f"        Phạt thêm -15% do sử dụng ước lượng từ sản phẩm tương tự")
     
     # Đảm bảo trong khoảng hợp lý
     trust_review = max(0.1, min(1.2, trust_review))
@@ -828,11 +828,11 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
     """
     Tối ưu giá bán với 3 mục tiêu kinh tế rõ ràng, dựa trên Trust Score và Market Range
     
-    ════════════════════════════════════════════════════════════════════════════
-    MỤC TIÊU KINH TẾ (3 CHIẾN LƯỢC):
-    ════════════════════════════════════════════════════════════════════════════
     
-    🔴 AGGRESSIVE (Max Tỷ Lệ Bán):
+    MỤC TIÊU KINH TẾ (3 CHIẾN LƯỢC):
+    
+    
+     AGGRESSIVE (Max Tỷ Lệ Bán):
        • Ưu tiên: TỐI ƯU XÁC SUẤT BÁN (bán nhanh nhất)
        • Khuyến khích: Giảm giá CÀNG NHIỀU CÀNG TỐT
        • Ràng buộc ĐỘNG: Độ lệch cho phép dựa vào disc_high
@@ -864,9 +864,9 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
        • Phạt: Lệch > allowed_deviation → phạt theo mức độ
        • ĐẢM BẢO: Doanh thu ≥ BALANCED và AGGRESSIVE
     
-    ════════════════════════════════════════════════════════════════════════════
+    
     CƠ CHẾ OUTLIER (Kiểm tra ngay từ đầu):
-    ════════════════════════════════════════════════════════════════════════════
+    
     
     1. Dùng ORIGINAL PRICE kiểm tra outlier so với MARKET ORIGINAL PRICE
     2. Phân loại:
@@ -881,9 +881,9 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
        • KHÔNG OUTLIER: <1.5 lần
          → Đề xuất giá theo mục tiêu kinh tế bình thường
     
-    ════════════════════════════════════════════════════════════════════════════
+    
     TRUST SCORE (Ảnh hưởng toàn bộ cơ chế):
-    ════════════════════════════════════════════════════════════════════════════
+    
     
     • Rating quyết định TĂNG hay PHẠT tỷ lệ
     • Comment quyết định TỐC ĐỘ tăng/giảm
@@ -929,7 +929,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
     ratio_orig = original_price / (market_orig_median + 1e-9)
     ratio_orig_inv = (market_orig_median + 1e-9) / original_price
     
-    print(f"\n   🔍 KIỂM TRA OUTLIER (dựa trên Original Price):")
+    print(f"\n    KIỂM TRA OUTLIER (dựa trên Original Price):")
     print(f"      User original price: {original_price:,.0f} VNĐ")
     print(f"      Market original price range: {market_orig_low:,.0f} - {market_orig_high:,.0f} VNĐ")
     print(f"      Market original price median: {market_orig_median:,.0f} VNĐ")
@@ -941,16 +941,16 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
         # OUTLIER NẶNG: Gấp >3 lần
         outlier_flag = True
         outlier_severity = 'heavy'
-        print(f"   ⚠️⚠️⚠️  OUTLIER NẶNG: Original price lệch market original median >3 lần")
+        print(f"     OUTLIER NẶNG: Original price lệch market original median >3 lần")
         print(f"           → Market price range KHÔNG đáng tin, ưu tiên discount range")
     elif ratio_orig > 1.5 or ratio_orig_inv > 1.5:
         # OUTLIER NHẸ: Gấp 1.5-3 lần
         outlier_flag = True
         outlier_severity = 'light'
-        print(f"   ⚠️  OUTLIER NHẸ: Original price lệch market original median 1.5-3 lần")
+        print(f"     OUTLIER NHẸ: Original price lệch market original median 1.5-3 lần")
         print(f"       → Kết hợp market range và discount range với điều chỉnh")
     else:
-        print(f"   ✅ KHÔNG OUTLIER: Original price nằm trong khoảng hợp lý với thị trường")
+        print(f"    KHÔNG OUTLIER: Original price nằm trong khoảng hợp lý với thị trường")
         print(f"       → Sử dụng market range và discount range bình thường")
 
     # 4) compute discount-driven range from original_price and market discount range
@@ -962,13 +962,13 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
     # 5) XÂY DỰNG CANDIDATE PRICE RANGE dựa trên outlier severity VÀ strategy
     if outlier_severity == 'heavy':
         # OUTLIER NẶNG → Không tin market price range, ưu tiên discount range
-        print(f"   🔧 Sử dụng DISCOUNT RANGE ưu tiên (market price không đáng tin)")
+        print(f"    Sử dụng DISCOUNT RANGE ưu tiên (market price không đáng tin)")
         base_low = max(1000.0, disc_price_low * 0.8)
         base_high = max(base_low + 1.0, disc_price_high * 1.2)
         
     elif outlier_severity == 'light':
         # OUTLIER NHẸ → Kết hợp market và discount range với ưu tiên discount
-        print(f"   🔧 Kết hợp market range và discount range (ưu tiên discount)")
+        print(f"    Kết hợp market range và discount range (ưu tiên discount)")
         # Mở rộng market range 30%
         expanded_market_low = market_low * 0.7
         expanded_market_high = market_high * 1.3
@@ -984,7 +984,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
             
     else:
         # KHÔNG OUTLIER → Dùng giao của market và discount range
-        print(f"   🔧 Tính base range từ giao của market và discount range")
+        print(f"    Tính base range từ giao của market và discount range")
         base_low, base_high = intersect_intervals(market_low, market_high, disc_price_low, disc_price_high)
         if base_low is None:
             # Không giao nhau → làm mềm 10%
@@ -1005,7 +1005,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
         # Low: -30%, High: -20%
         cand_low = max(1000.0, base_low * 0.70)
         cand_high = max(cand_low + 1.0, base_high * 0.80)
-        print(f"   🔴 AGGRESSIVE: Mở rộng về phía LOW (giá thấp) -30% low / -20% high")
+        print(f"    AGGRESSIVE: Mở rộng về phía LOW (giá thấp) -30% low / -20% high")
     elif strategy == 'conservative':
         # CONSERVATIVE: Mở rộng NHIỀU về phía HIGH (giá cao để tăng doanh thu)
         # Tăng phía LOW ít, mở rộng phía HIGH nhiều
@@ -1020,11 +1020,11 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
         cand_high = max(cand_low + 1.0, base_high * 1.25)
         print(f"   🟡 BALANCED: Mở rộng CÂN ĐỐI -25% low / +25% high")
     
-    print(f"   📊 Candidate price range: {cand_low:,.0f} - {cand_high:,.0f} VNĐ")
+    print(f"    Candidate price range: {cand_low:,.0f} - {cand_high:,.0f} VNĐ")
 
     # Duyệt tất cả giá trị có thể với bước nhảy 5,000 VNĐ
     candidate_prices = np.arange(cand_low, cand_high + 5000, 5000)
-    print(f"   📊 Số lượng giá candidate: {len(candidate_prices):,} giá trị (bước nhảy 5,000 VNĐ)")
+    print(f"    Số lượng giá candidate: {len(candidate_prices):,} giá trị (bước nhảy 5,000 VNĐ)")
 
     # 6) baseline prob for user input price (use prepare_input_features; avoid leaking discount_percent)
     fv_input = prepare_input_features(name, store_name, category_group, user_price,
@@ -1089,7 +1089,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                 else:
                     outlier_penalty = max(0.10, 0.50 * math.exp(-(deviation - 0.20) * 4.5))
                 
-                print(f"   ⚠️⚠️⚠️  OUTLIER NẶNG - User discount {user_discount:.1%} < disc_low {disc_low:.1%}")
+                print(f"     OUTLIER NẶNG - User discount {user_discount:.1%} < disc_low {disc_low:.1%}")
                 print(f"           Deviation: {deviation:.1%} → Penalty: {outlier_penalty:.3f} (PHẠT NẶNG - ngoài range)")
             
             elif outlier_severity == 'light':
@@ -1101,7 +1101,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                 else:
                     outlier_penalty = max(0.40, 0.70 * math.exp(-(deviation - 0.30) * 2.5))
                 
-                print(f"   ⚠️  OUTLIER NHẸ - User discount {user_discount:.1%} < disc_low {disc_low:.1%}")
+                print(f"     OUTLIER NHẸ - User discount {user_discount:.1%} < disc_low {disc_low:.1%}")
                 print(f"       Deviation: {deviation:.1%} → Penalty: {outlier_penalty:.3f} (phạt nặng - ngoài range)")
             
             else:  # none
@@ -1121,7 +1121,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                 else:
                     outlier_penalty = max(0.10, 0.50 * math.exp(-(deviation - 0.20) * 4.5))
                 
-                print(f"   ⚠️⚠️⚠️  OUTLIER NẶNG - User discount {user_discount:.1%} > disc_high {disc_high:.1%}")
+                print(f"     OUTLIER NẶNG - User discount {user_discount:.1%} > disc_high {disc_high:.1%}")
                 print(f"           Deviation: {deviation:.1%} → Penalty: {outlier_penalty:.3f} (PHẠT NẶNG - ngoài range)")
             
             elif outlier_severity == 'light':
@@ -1133,7 +1133,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                 else:
                     outlier_penalty = max(0.40, 0.70 * math.exp(-(deviation - 0.30) * 2.5))
                 
-                print(f"   ⚠️  OUTLIER NHẸ - User discount {user_discount:.1%} > disc_high {disc_high:.1%}")
+                print(f"     OUTLIER NHẸ - User discount {user_discount:.1%} > disc_high {disc_high:.1%}")
                 print(f"       Deviation: {deviation:.1%} → Penalty: {outlier_penalty:.3f} (phạt nặng - ngoài range)")
             
             else:  # none
@@ -1155,7 +1155,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                     excess = discount_deviation - 0.30
                     outlier_penalty = max(0.10, 0.75 * math.exp(-excess * 4.5))
                 
-                print(f"   ⚠️⚠️⚠️  OUTLIER NẶNG - Discount trong range [{disc_low:.1%}, {disc_high:.1%}]")
+                print(f"     OUTLIER NẶNG - Discount trong range [{disc_low:.1%}, {disc_high:.1%}]")
                 print(f"           User discount: {user_discount:.1%} | Median: {median_discount:.1%}")
                 print(f"           Deviation: {discount_deviation:.1%} → Penalty: {outlier_penalty:.3f} (phạt nhẹ - trong range)")
             
@@ -1171,7 +1171,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                     excess = discount_deviation - 0.50
                     outlier_penalty = max(0.50, 0.80 * math.exp(-excess * 2.0))
                 
-                print(f"   ⚠️  OUTLIER NHẸ - Discount trong range [{disc_low:.1%}, {disc_high:.1%}]")
+                print(f"     OUTLIER NHẸ - Discount trong range [{disc_low:.1%}, {disc_high:.1%}]")
                 print(f"       User discount: {user_discount:.1%} | Median: {median_discount:.1%}")
                 print(f"       Deviation: {discount_deviation:.1%} → Penalty: {outlier_penalty:.3f} (phạt nhẹ - trong range)")
             
@@ -1181,10 +1181,10 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
         # Fallback nếu không có user_price
         if outlier_severity == 'heavy':
             outlier_penalty = 0.7
-            print(f"   ⚠️⚠️⚠️  Áp dụng OUTLIER NẶNG penalty (fallback): prob × {outlier_penalty}")
+            print(f"     Áp dụng OUTLIER NẶNG penalty (fallback): prob × {outlier_penalty}")
         elif outlier_severity == 'light':
             outlier_penalty = 0.85
-            print(f"   ⚠️  Áp dụng OUTLIER NHẸ penalty (fallback): prob × {outlier_penalty}")
+            print(f"     Áp dụng OUTLIER NHẸ penalty (fallback): prob × {outlier_penalty}")
         else:
             outlier_penalty = 1.0
     
@@ -1414,7 +1414,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                 
                 # DEBUG for specific prices
                 if abs(p - 424000) < 10000:
-                    print(f"      🐞 AGGRESSIVE DEBUG - Giá {p:,.0f}:")
+                    print(f"       AGGRESSIVE DEBUG - Giá {p:,.0f}:")
                     print(f"         Discount: {actual_discount:.3%} (NGOÀI range [{disc_low:.1%}, {disc_high:.1%}])")
                     print(f"         Deviation: {deviation:.1%} | Base penalty: {base_penalty:.2f}")
                     print(f"         Prob penalty: {prob_penalty:.2f}")
@@ -1434,7 +1434,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                 
                 # DEBUG for specific prices
                 if abs(p - 424000) < 10000:
-                    print(f"      🐞 AGGRESSIVE DEBUG - Giá {p:,.0f}:")
+                    print(f"       AGGRESSIVE DEBUG - Giá {p:,.0f}:")
                     print(f"         Discount: {actual_discount:.3%} (VÙNG THƯỞNG [median {median_discount:.1%}, {disc_high:.1%}])")
                     print(f"         Position: {position:.2f} | Base reward: {base_prob_reward:.2%}")
                     print(f"         Prob penalty (reward): {prob_penalty:.2f}")
@@ -1453,7 +1453,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                 
                 # DEBUG for specific prices
                 if abs(p - 424000) < 10000:
-                    print(f"      🐞 AGGRESSIVE DEBUG - Giá {p:,.0f}:")
+                    print(f"       AGGRESSIVE DEBUG - Giá {p:,.0f}:")
                     print(f"         Discount: {actual_discount:.3%} (VÙNG PHẠT [{disc_low:.1%}, median {median_discount:.1%}))")
                     print(f"         Position: {position:.2f} | Base penalty: {base_prob_penalty:.2%}")
                     print(f"         Prob penalty: {prob_penalty:.2f}")
@@ -1525,7 +1525,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
         
         # DEBUG: Complete penalty chain for specific prices
         if abs(p - 424000) < 10000:
-            print(f"      🔍 COMPLETE PENALTY CHAIN - Giá {p:,.0f}:")
+            print(f"       COMPLETE PENALTY CHAIN - Giá {p:,.0f}:")
             print(f"         prob_scaled (after outlier): {prob_scaled:.3%}")
             print(f"         prob_penalty (strategy): {prob_penalty:.3f}")
             print(f"         final_prob_scaled: {final_prob_scaled:.3%}")
@@ -1558,7 +1558,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
             # - KHÔNG ràng buộc lỗ/lãi, chấp nhận mọi mức giá
             # - Chỉ chọn giá có xác suất bán cao nhất
             # DEBUG: Check candidates
-            print(f"\n   🔍 DEBUG AGGRESSIVE - Candidates:")
+            print(f"\n    DEBUG AGGRESSIVE - Candidates:")
             print(f"      Total valid_candidates: {len(valid_candidates)}")
             candidates_420_430 = [c for c in valid_candidates if 420000 <= c[0] <= 430000]
             print(f"      Candidates in 420K-430K range: {len(candidates_420_430)}")
@@ -1571,7 +1571,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
             
             # DEBUG: In top 5 candidates
             sorted_candidates = sorted(filtered, key=lambda x: x[2], reverse=True)[:5]
-            print(f"\n   🔍 DEBUG AGGRESSIVE - Top 5 candidates:")
+            print(f"\n    DEBUG AGGRESSIVE - Top 5 candidates:")
             for i, c in enumerate(sorted_candidates, 1):
                 discount_c = (original_price - c[0]) / original_price
                 print(f"      {i}. Giá: {c[0]:,.0f} | Discount: {discount_c:.1%} | Prob: {c[2]:.1%} | Revenue: {c[3]:,.0f}")
@@ -1591,7 +1591,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                 max_expansion_discount = discount_best + 0.10 * (1 - discount_best)
                 max_expansion_price = original_price * (1 - max_expansion_discount)
                 
-                print(f"      🔍 Giá tốt nhất ({best[0]:,.0f}, discount {discount_best:.1%}) chạm biên LOW")
+                print(f"       Giá tốt nhất ({best[0]:,.0f}, discount {discount_best:.1%}) chạm biên LOW")
                 print(f"         → Mở rộng discount từ {discount_best:.1%} đến {max_expansion_discount:.1%}")
                 print(f"         → Mở rộng giá từ {best[0]:,.0f} xuống {max_expansion_price:,.0f}")
                 
@@ -1665,11 +1665,11 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                         exp_profit = final_prob_scaled * profit
                         best = (float(p), prob, float(final_prob_scaled), revenue, discount_p, tr_cand, 
                                float(profit), float(margin), float(exp_profit))
-                        print(f"         ✅ Tìm được giá tốt hơn: {p:,.0f} | Discount: {discount_p:.1%} | Prob: {final_prob_scaled:.1%}")
+                        print(f"          Tìm được giá tốt hơn: {p:,.0f} | Discount: {discount_p:.1%} | Prob: {final_prob_scaled:.1%}")
             
             elif best[0] == max_candidate:
                 # Giá tốt nhất chạm biên HIGH → Duyệt thêm 3 giá cao hơn (ít khi xảy ra với AGGRESSIVE)
-                print(f"      🔍 Giá tốt nhất ({best[0]:,.0f}) chạm biên HIGH → Mở rộng lên cao hơn")
+                print(f"       Giá tốt nhất ({best[0]:,.0f}) chạm biên HIGH → Mở rộng lên cao hơn")
                 expansion_prices = [max_candidate + 5000 * i for i in range(1, 4)]
                 
                 for p in expansion_prices:
@@ -1678,18 +1678,18 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                     # Similar evaluation logic as above
                     # (Code omitted for brevity - same as LOW expansion)
             
-            print(f"\n   🔴 AGGRESSIVE: Chọn giá tối ưu XÁC SUẤT BÁN cao nhất")
+            print(f"\n    AGGRESSIVE: Chọn giá tối ưu XÁC SUẤT BÁN cao nhất")
             
         elif strategy == 'conservative':
             # CONSERVATIVE: TỐI ĐA HÓA DOANH THU KỲ VỌNG (prob × price)
             # Chọn giá có expected_revenue cao nhất
             # DEBUG: Check candidates
-            print(f"\n   🔍 DEBUG CONSERVATIVE - Candidates:")
+            print(f"\n    DEBUG CONSERVATIVE - Candidates:")
             print(f"      Total valid_candidates: {len(valid_candidates)}")
             
             # Show top 10 by revenue
             sorted_by_revenue = sorted(valid_candidates, key=lambda x: x[3], reverse=True)[:10]
-            print(f"\n   🔍 DEBUG CONSERVATIVE - Top 10 candidates by REVENUE:")
+            print(f"\n    DEBUG CONSERVATIVE - Top 10 candidates by REVENUE:")
             for i, c in enumerate(sorted_by_revenue, 1):
                 discount_c = (original_price - c[0]) / original_price
                 print(f"      {i}. Giá: {c[0]:,.0f} | Discount: {discount_c:.1%} | Prob: {c[2]:.1%} | Revenue: {c[3]:,.0f}")
@@ -1710,7 +1710,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                 min_expansion_discount = max(0, min_expansion_discount)  # Không âm
                 max_expansion_price = original_price * (1 - min_expansion_discount)
                 
-                print(f"      🔍 Giá tốt nhất ({best[0]:,.0f}, discount {discount_best:.1%}) chạm biên HIGH")
+                print(f"       Giá tốt nhất ({best[0]:,.0f}, discount {discount_best:.1%}) chạm biên HIGH")
                 print(f"         → Mở rộng discount từ {discount_best:.1%} xuống {min_expansion_discount:.1%}")
                 print(f"         → Mở rộng giá từ {best[0]:,.0f} lên {max_expansion_price:,.0f}")
                 
@@ -1784,11 +1784,11 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                         exp_profit = final_prob_scaled * profit
                         best = (float(p), prob, float(final_prob_scaled), revenue, discount_p, tr_cand, 
                                float(profit), float(margin), float(exp_profit))
-                        print(f"         ✅ Tìm được giá tốt hơn: {p:,.0f} | Discount: {discount_p:.1%} | Prob: {final_prob_scaled:.1%} | Revenue: {revenue:,.0f}")
+                        print(f"          Tìm được giá tốt hơn: {p:,.0f} | Discount: {discount_p:.1%} | Prob: {final_prob_scaled:.1%} | Revenue: {revenue:,.0f}")
             
             elif best[0] == min_candidate:
                 # Giá tốt nhất chạm biên LOW → Duyệt thêm 3 giá thấp hơn (ít khi xảy ra với CONSERVATIVE)
-                print(f"      🔍 Giá tốt nhất ({best[0]:,.0f}) chạm biên LOW → Mở rộng xuống thấp hơn")
+                print(f"       Giá tốt nhất ({best[0]:,.0f}) chạm biên LOW → Mở rộng xuống thấp hơn")
                 expansion_prices = [min_candidate - 5000 * i for i in range(1, 4)]
                 
                 for p in expansion_prices:
@@ -1893,11 +1893,11 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
                 # Balance score tốt hơn → Không fallback, in thông tin trade-off
                 prob_change = ((best_prob_scaled - prob_input_trusted) / prob_input_trusted) * 100
                 revenue_change = ((best_rev - baseline_revenue) / baseline_revenue) * 100 if baseline_revenue > 0 else 0
-                print(f"      ✅ Trade-off tốt: Balance score {best_balance_score:.3f} > baseline {baseline_balance_score:.3f}")
-                print(f"      📊 Prob {prob_change:+.1f}%, Revenue {revenue_change:+.1f}%")
+                print(f"       Trade-off tốt: Balance score {best_balance_score:.3f} > baseline {baseline_balance_score:.3f}")
+                print(f"       Prob {prob_change:+.1f}%, Revenue {revenue_change:+.1f}%")
         
         if use_fallback:
-            print(f"\n   ⚠️  FALLBACK ({strategy.upper()}): {fallback_reason}")
+            print(f"\n     FALLBACK ({strategy.upper()}): {fallback_reason}")
             print(f"       → Sử dụng chính xác price_to_test = {price_to_test:,.0f} VNĐ")
             best_price = float(price_to_test) if price_to_test else original_price
             best_discount = max(0.0, (original_price - best_price) / (original_price + 1e-9))
@@ -1910,19 +1910,19 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
             best_trust = trust_user
         
         # Kiểm tra và in thông báo về các ràng buộc tỷ lệ bán
-        print(f"   📊 Kết quả:")
+        print(f"    Kết quả:")
         print(f"      Giá đề xuất: {best_price:,.0f} VNĐ")
         print(f"      Xác suất bán: {best_prob_scaled:.1%}")
         print(f"      Baseline (price_to_test): {prob_input_trusted:.1%}")
         
         if strategy in ['aggressive', 'balanced']:
             if best_prob_scaled >= prob_input_trusted:
-                print(f"      ✅ Đạt yêu cầu: Xác suất >= baseline ({best_prob_scaled:.1%} >= {prob_input_trusted:.1%})")
+                print(f"       Đạt yêu cầu: Xác suất >= baseline ({best_prob_scaled:.1%} >= {prob_input_trusted:.1%})")
             else:
-                print(f"      ⚠️ Cảnh báo: Xác suất < baseline ({best_prob_scaled:.1%} < {prob_input_trusted:.1%})")
+                print(f"       Cảnh báo: Xác suất < baseline ({best_prob_scaled:.1%} < {prob_input_trusted:.1%})")
         elif strategy == 'conservative':
             # CONSERVATIVE không có ràng buộc tỷ lệ, chỉ hiển thị thông tin
-            print(f"      📊 Xác suất bán: {best_prob_scaled:.1%} (ưu tiên lợi nhuận, không ràng buộc tỷ lệ)")
+            print(f"       Xác suất bán: {best_prob_scaled:.1%} (ưu tiên lợi nhuận, không ràng buộc tỷ lệ)")
         
         return {
             "market_low": market_low,
@@ -2003,7 +2003,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
     if len(fallback_candidates) == 0:
         # FALLBACK CUỐI CÙNG: Dùng CHÍNH XÁC price_to_test (giá user nhập)
         # KHÔNG dùng median market discount hay giá khác
-        print(f"\n   ⚠️  FALLBACK: Không tìm được giá tốt hơn, sử dụng chính xác price_to_test = {price_to_test:,.0f} VNĐ")
+        print(f"\n     FALLBACK: Không tìm được giá tốt hơn, sử dụng chính xác price_to_test = {price_to_test:,.0f} VNĐ")
         
         fallback_price = price_to_test if price_to_test is not None and price_to_test > 0 else original_price
         fallback_discount = max(0.0, (original_price - fallback_price) / (original_price + 1e-9))
@@ -2052,7 +2052,7 @@ def recommend_price(original_price, name, store_name, category_group, price_to_t
     
     # So sánh với prob_input_trusted để quyết định dùng fallback hay price_to_test
     if scaled_prob < prob_input_trusted:
-        print(f"\n   ⚠️  FALLBACK: Candidate tốt nhất ({best_price:,.0f} VNĐ) có prob {scaled_prob:.1%} < price_to_test prob {prob_input_trusted:.1%}")
+        print(f"\n     FALLBACK: Candidate tốt nhất ({best_price:,.0f} VNĐ) có prob {scaled_prob:.1%} < price_to_test prob {prob_input_trusted:.1%}")
         print(f"       → Sử dụng chính xác price_to_test = {price_to_test:,.0f} VNĐ")
         best_price = price_to_test if price_to_test is not None and price_to_test > 0 else original_price
         best_discount = max(0.0, (original_price - best_price) / (original_price + 1e-9))
@@ -2227,21 +2227,21 @@ original_price = user_input['original_price']
 price_to_test = user_input['price_to_test']
 user_discount_percent = ((original_price - price_to_test) / original_price) * 100 if price_to_test else 0
 
-print(f"\n📋 THÔNG TIN SẢN PHẨM:")
+print(f"\n THÔNG TIN SẢN PHẨM:")
 print(f"   Tên: {user_input['name'][:80]}...")
 print(f"   Cửa hàng: {user_input['store_name']}")
 print(f"   Phân loại: {user_input['category_group']}")
-print(f"   💰 Giá nhập (original_price): {original_price:,.0f} VNĐ")
-print(f"   🏷️  Giá dự định bán (price_to_test): {price_to_test:,.0f} VNĐ")
-print(f"   📉 % Giảm giá dự định: {user_discount_percent:.2f}%")
-print(f"   ⭐ Rating: {user_input['rating']}/5.0")
-print(f"   💬 Số comment: {user_input['comment_count']}")
+print(f"    Giá nhập (original_price): {original_price:,.0f} VNĐ")
+print(f"     Giá dự định bán (price_to_test): {price_to_test:,.0f} VNĐ")
+print(f"    % Giảm giá dự định: {user_discount_percent:.2f}%")
+print(f"    Rating: {user_input['rating']}/5.0")
+print(f"    Số comment: {user_input['comment_count']}")
 
-print("\n🎯 Đang tính toán tối ưu với 3 chiến lược...\n")
+print("\n Đang tính toán tối ưu với 3 chiến lược...\n")
 
 # Run all 3 strategies
 strategies = {
-    'aggressive': '🔴 AGGRESSIVE',
+    'aggressive': ' AGGRESSIVE',
     'balanced': '🟡 BALANCED',
     'conservative': '🟢 CONSERVATIVE'
 }
@@ -2266,7 +2266,7 @@ for strategy_key, strategy_name in strategies.items():
 # CROSS-VALIDATION: Kiểm tra và điều chỉnh để đảm bảo ràng buộc
 # ============================================================================
 print("\n" + "="*100)
-print("🔍 CROSS-VALIDATION: Kiểm tra ràng buộc giữa các chiến lược")
+print(" CROSS-VALIDATION: Kiểm tra ràng buộc giữa các chiến lược")
 print("="*100)
 
 prob_agg = results['aggressive']['prob_sold_well_at_recommended']
@@ -2278,7 +2278,7 @@ revenue_agg = results['aggressive']['expected_revenue_at_recommended']
 revenue_bal = results['balanced']['expected_revenue_at_recommended']
 revenue_con = results['conservative']['expected_revenue_at_recommended']
 
-print(f"\n📊 Kết quả ban đầu:")
+print(f"\n Kết quả ban đầu:")
 print(f"   Tỷ lệ bán:    AGG={prob_agg:.1%} | BAL={prob_bal:.1%} | CON={prob_con:.1%} | Baseline={prob_baseline:.1%}")
 print(f"   Doanh thu KV:  AGG={revenue_agg:,.0f} | BAL={revenue_bal:,.0f} | CON={revenue_con:,.0f}")
 
@@ -2288,10 +2288,10 @@ adjusted = False
 # ============================================================================
 # RÀNG BUỘC 1: Tỷ lệ bán AGGRESSIVE ≥ BALANCED ≥ CONSERVATIVE
 # ============================================================================
-print(f"\n✓ Kiểm tra ràng buộc 1: Tỷ lệ bán AGG ≥ BAL ≥ CON")
+print(f"\n Kiểm tra ràng buộc 1: Tỷ lệ bán AGG ≥ BAL ≥ CON")
 
 if prob_agg < prob_bal or prob_agg < prob_con:
-    print(f"   ⚠️  VI PHẠM: AGGRESSIVE ({prob_agg:.1%}) không cao nhất!")
+    print(f"     VI PHẠM: AGGRESSIVE ({prob_agg:.1%}) không cao nhất!")
     
     # Tìm chiến lược có prob cao hơn aggressive
     if prob_bal > prob_agg and prob_bal >= prob_con:
@@ -2306,7 +2306,7 @@ if prob_agg < prob_bal or prob_agg < prob_con:
     
     # Kiểm tra xem donor có tốt hơn baseline không
     if donor_prob > prob_baseline:
-        print(f"   🔄 ĐIỀU CHỈNH: Sử dụng giá từ {donor_strategy.upper()} cho AGGRESSIVE")
+        print(f"    ĐIỀU CHỈNH: Sử dụng giá từ {donor_strategy.upper()} cho AGGRESSIVE")
         print(f"      {donor_strategy.upper()} prob ({donor_prob:.1%}) > baseline ({prob_baseline:.1%})")
         
         # Copy kết quả từ donor sang aggressive
@@ -2322,34 +2322,34 @@ if prob_agg < prob_bal or prob_agg < prob_con:
         prob_agg = results['aggressive']['prob_sold_well_at_recommended']
         revenue_agg = results['aggressive']['expected_revenue_at_recommended']
         adjusted = True
-        print(f"      ✅ AGGRESSIVE mới: Giá={results['aggressive']['recommended_price']:,.0f} | Prob={prob_agg:.1%}")
+        print(f"       AGGRESSIVE mới: Giá={results['aggressive']['recommended_price']:,.0f} | Prob={prob_agg:.1%}")
     else:
-        print(f"      ⚠️  {donor_strategy.upper()} prob ({donor_prob:.1%}) ≤ baseline ({prob_baseline:.1%})")
+        print(f"        {donor_strategy.upper()} prob ({donor_prob:.1%}) ≤ baseline ({prob_baseline:.1%})")
         print(f"      → Giữ nguyên AGGRESSIVE (prob={prob_agg:.1%} vẫn > baseline)")
 else:
-    print(f"   ✅ ĐẠT: {prob_agg:.1%} ≥ {prob_bal:.1%} ≥ {prob_con:.1%}")
+    print(f"    ĐẠT: {prob_agg:.1%} ≥ {prob_bal:.1%} ≥ {prob_con:.1%}")
 
 # Kiểm tra lại balanced >= conservative
 if prob_bal < prob_con:
-    print(f"\n   ⚠️  VI PHẠM: BALANCED ({prob_bal:.1%}) < CONSERVATIVE ({prob_con:.1%})")
+    print(f"\n     VI PHẠM: BALANCED ({prob_bal:.1%}) < CONSERVATIVE ({prob_con:.1%})")
     if prob_con > prob_baseline:
-        print(f"   🔄 ĐIỀU CHỈNH: Swap giá giữa BALANCED và CONSERVATIVE")
+        print(f"    ĐIỀU CHỈNH: Swap giá giữa BALANCED và CONSERVATIVE")
         # Swap
         results['balanced'], results['conservative'] = results['conservative'], results['balanced']
         prob_bal, prob_con = prob_con, prob_bal
         revenue_bal, revenue_con = revenue_con, revenue_bal
         adjusted = True
-        print(f"      ✅ Sau swap: BAL={prob_bal:.1%} | CON={prob_con:.1%}")
+        print(f"       Sau swap: BAL={prob_bal:.1%} | CON={prob_con:.1%}")
 
 # ============================================================================
 # RÀNG BUỘC 2: Doanh thu kỳ vọng CONSERVATIVE ≥ BALANCED ≥ AGGRESSIVE
 # ============================================================================
-print(f"\n✓ Kiểm tra ràng buộc 2: Doanh thu KV CON ≥ BAL ≥ AGG")
+print(f"\n Kiểm tra ràng buộc 2: Doanh thu KV CON ≥ BAL ≥ AGG")
 
 revenue_baseline = prob_baseline * price_to_test if price_to_test else 0
 
 if revenue_con < revenue_bal or revenue_con < revenue_agg:
-    print(f"   ⚠️  VI PHẠM: CONSERVATIVE revenue ({revenue_con:,.0f}) không cao nhất!")
+    print(f"     VI PHẠM: CONSERVATIVE revenue ({revenue_con:,.0f}) không cao nhất!")
     
     # Tìm chiến lược có revenue cao nhất
     if revenue_bal >= revenue_agg and revenue_bal >= revenue_con:
@@ -2364,7 +2364,7 @@ if revenue_con < revenue_bal or revenue_con < revenue_agg:
     
     # Kiểm tra xem best revenue có tốt hơn baseline không
     if best_revenue_value > revenue_baseline:
-        print(f"   🔄 ĐIỀU CHỈNH: Sử dụng giá từ {best_revenue_strategy.upper()} cho CONSERVATIVE")
+        print(f"    ĐIỀU CHỈNH: Sử dụng giá từ {best_revenue_strategy.upper()} cho CONSERVATIVE")
         print(f"      {best_revenue_strategy.upper()} revenue ({best_revenue_value:,.0f}) > baseline ({revenue_baseline:,.0f})")
         
         # Copy kết quả từ best revenue strategy sang conservative
@@ -2380,25 +2380,25 @@ if revenue_con < revenue_bal or revenue_con < revenue_agg:
             
             revenue_con = results['conservative']['expected_revenue_at_recommended']
             adjusted = True
-            print(f"      ✅ CONSERVATIVE mới: Giá={results['conservative']['recommended_price']:,.0f} | Revenue={revenue_con:,.0f}")
+            print(f"       CONSERVATIVE mới: Giá={results['conservative']['recommended_price']:,.0f} | Revenue={revenue_con:,.0f}")
     else:
-        print(f"      ⚠️  Best revenue ({best_revenue_value:,.0f}) ≤ baseline ({revenue_baseline:,.0f})")
+        print(f"        Best revenue ({best_revenue_value:,.0f}) ≤ baseline ({revenue_baseline:,.0f})")
         print(f"      → Giữ nguyên CONSERVATIVE")
 else:
-    print(f"   ✅ ĐẠT: {revenue_con:,.0f} ≥ {revenue_bal:,.0f} ≥ {revenue_agg:,.0f}")
+    print(f"    ĐẠT: {revenue_con:,.0f} ≥ {revenue_bal:,.0f} ≥ {revenue_agg:,.0f}")
 
 # ============================================================================
 # RÀNG BUỘC 3: AGGRESSIVE & BALANCED prob ≥ baseline
 # ============================================================================
-print(f"\n✓ Kiểm tra ràng buộc 3: AGG & BAL prob ≥ baseline")
+print(f"\n Kiểm tra ràng buộc 3: AGG & BAL prob ≥ baseline")
 
 # Tính toán các giá trị baseline
 baseline_profit = price_to_test - user_input['original_price'] if price_to_test else 0
 baseline_revenue = prob_baseline * price_to_test if price_to_test else 0
 
 if prob_agg < prob_baseline:
-    print(f"   ⚠️  VI PHẠM: AGGRESSIVE ({prob_agg:.1%}) < baseline ({prob_baseline:.1%})")
-    print(f"   🔄 ĐIỀU CHỈNH: Sử dụng price_to_test cho AGGRESSIVE")
+    print(f"     VI PHẠM: AGGRESSIVE ({prob_agg:.1%}) < baseline ({prob_baseline:.1%})")
+    print(f"    ĐIỀU CHỈNH: Sử dụng price_to_test cho AGGRESSIVE")
     results['aggressive']['recommended_price'] = float(price_to_test)
     results['aggressive']['expected_discount_percent'] = float((user_input['original_price'] - price_to_test) / user_input['original_price'])
     results['aggressive']['prob_sold_well_at_recommended'] = prob_baseline
@@ -2407,8 +2407,8 @@ if prob_agg < prob_baseline:
     adjusted = True
 
 if prob_bal < prob_baseline:
-    print(f"   ⚠️  VI PHẠM: BALANCED ({prob_bal:.1%}) < baseline ({prob_baseline:.1%})")
-    print(f"   🔄 ĐIỀU CHỈNH: Sử dụng price_to_test cho BALANCED")
+    print(f"     VI PHẠM: BALANCED ({prob_bal:.1%}) < baseline ({prob_baseline:.1%})")
+    print(f"    ĐIỀU CHỈNH: Sử dụng price_to_test cho BALANCED")
     results['balanced']['recommended_price'] = float(price_to_test)
     results['balanced']['expected_discount_percent'] = float((user_input['original_price'] - price_to_test) / user_input['original_price'])
     results['balanced']['prob_sold_well_at_recommended'] = prob_baseline
@@ -2417,34 +2417,34 @@ if prob_bal < prob_baseline:
     adjusted = True
 
 if not (prob_agg < prob_baseline or prob_bal < prob_baseline):
-    print(f"   ✅ ĐẠT: AGG={prob_agg:.1%} & BAL={prob_bal:.1%} ≥ baseline={prob_baseline:.1%}")
+    print(f"    ĐẠT: AGG={prob_agg:.1%} & BAL={prob_bal:.1%} ≥ baseline={prob_baseline:.1%}")
 
 # Tóm tắt cross-validation
 if adjusted:
-    print(f"\n🔧 Đã thực hiện điều chỉnh cross-validation")
-    print(f"\n📊 Kết quả sau điều chỉnh:")
+    print(f"\n Đã thực hiện điều chỉnh cross-validation")
+    print(f"\n Kết quả sau điều chỉnh:")
     print(f"   Tỷ lệ bán:    AGG={results['aggressive']['prob_sold_well_at_recommended']:.1%} | BAL={results['balanced']['prob_sold_well_at_recommended']:.1%} | CON={results['conservative']['prob_sold_well_at_recommended']:.1%}")
     print(f"   Doanh thu KV:  AGG={results['aggressive']['expected_revenue_at_recommended']:,.0f} | BAL={results['balanced']['expected_revenue_at_recommended']:,.0f} | CON={results['conservative']['expected_revenue_at_recommended']:,.0f}")
 else:
-    print(f"\n✅ Không cần điều chỉnh - Tất cả ràng buộc đều đạt")
+    print(f"\n Không cần điều chỉnh - Tất cả ràng buộc đều đạt")
 
 # Print market info (same for all strategies)
 res_base = results['balanced']
 print("\n" + "="*100)
-print("📊 THÔNG TIN THỊ TRƯỜNG (Chung cho cả 3 chiến lược)")
+print(" THÔNG TIN THỊ TRƯỜNG (Chung cho cả 3 chiến lược)")
 print("="*100)
 
-print(f"\n📈 KHOẢNG GIÁ THỊ TRƯỜNG:")
+print(f"\n KHOẢNG GIÁ THỊ TRƯỜNG:")
 print(f"   Thấp nhất:  {res_base['market_low']:>12,.0f} VNĐ")
 print(f"   Cao nhất:   {res_base['market_high']:>12,.0f} VNĐ")
 print(f"   Trung bình: {(res_base['market_low'] + res_base['market_high'])/2:>12,.0f} VNĐ")
 
-print(f"\n📉 KHOẢNG % GIẢM GIÁ THỊ TRƯỜNG:")
+print(f"\n KHOẢNG % GIẢM GIÁ THỊ TRƯỜNG:")
 print(f"   Thấp nhất:  {res_base['market_discount_low']*100:>6.2f}%")
 print(f"   Cao nhất:   {res_base['market_discount_high']*100:>6.2f}%")
 print(f"   Trung bình: {(res_base['market_discount_low'] + res_base['market_discount_high'])/2*100:>6.2f}%")
 
-print(f"\n📊 XÁC SUẤT NẾU BÁN GIÁ DỰ ĐỊNH ({price_to_test:,.0f} VNĐ):")
+print(f"\n XÁC SUẤT NẾU BÁN GIÁ DỰ ĐỊNH ({price_to_test:,.0f} VNĐ):")
 print(f"   - Xác suất gốc (model):              {res_base['prob_if_use_input_price']:.1%}")
 print(f"   - Sau điều chỉnh tin cậy:            {res_base['prob_if_use_input_price_trusted']:.1%}")
 print(f"   - Trust score người dùng:            {res_base.get('trust_user', 0):.3f}")
@@ -2452,44 +2452,44 @@ print(f"   - Trust score người dùng:            {res_base.get('trust_user', 
 if res_base.get('outlier_flag', False):
     outlier_sev = res_base.get('outlier_severity', 'unknown')
     if outlier_sev == 'heavy':
-        print(f"\n⚠️⚠️⚠️  LƯU Ý: Giá gốc là OUTLIER NẶNG so với thị trường (>3 lần)!")
+        print(f"\n  LƯU Ý: Giá gốc là OUTLIER NẶNG so với thị trường (>3 lần)!")
         print("   → Market price range KHÔNG đáng tin")
         print("   → Model ưu tiên %discount dự định, cân bằng theo market discount range")
     elif outlier_sev == 'light':
-        print(f"\n⚠️  LƯU Ý: Giá gốc là OUTLIER NHẸ so với thị trường (1.5-3 lần)!")
+        print(f"\n  LƯU Ý: Giá gốc là OUTLIER NHẸ so với thị trường (1.5-3 lần)!")
         print("   → Price_to_test còn trong khoảng hợp lý")
         print("   → Model tìm giá đề xuất theo mục tiêu kinh tế với điều chỉnh nhẹ")
     else:
-        print(f"\n⚠️  LƯU Ý: Giá gốc có vẻ là OUTLIER so với phân khúc thị trường!")
+        print(f"\n  LƯU Ý: Giá gốc có vẻ là OUTLIER so với phân khúc thị trường!")
         print("   → Model ưu tiên chiến lược discount-range thay vì kéo về phân khúc thị trường.")
 
 # Print comparison table
 print("\n" + "="*100)
-print("🎯 SO SÁNH KẾT QUẢ TỐI ƯU CỦA 3 CHIẾN LƯỢC")
+print(" SO SÁNH KẾT QUẢ TỐI ƯU CỦA 3 CHIẾN LƯỢC")
 print("="*100)
 
-print("\n┌────────────────────────┬──────────────────────┬──────────────────────┬──────────────────────┐")
-print("│      CHỈ TIÊU          │   🔴 AGGRESSIVE      │    🟡 BALANCED       │  🟢 CONSERVATIVE     │")
-print("├────────────────────────┼──────────────────────┼──────────────────────┼──────────────────────┤")
+print("\n")
+print("      CHỈ TIÊU              AGGRESSIVE          🟡 BALANCED         🟢 CONSERVATIVE     ")
+print("")
 
 agg = results['aggressive']
 bal = results['balanced']
 con = results['conservative']
 
-print(f"│ 💰 Giá đề xuất (VNĐ)   │ {agg['recommended_price']:>18,.0f}   │ {bal['recommended_price']:>18,.0f}   │ {con['recommended_price']:>18,.0f}   │")
-print(f"│ 📉 % Giảm giá          │ {agg['expected_discount_percent']*100:>18.2f}%  │ {bal['expected_discount_percent']*100:>18.2f}%  │ {con['expected_discount_percent']*100:>18.2f}%  │")
-print(f"│ 📊 Xác suất bán (%)    │ {agg['prob_sold_well_at_recommended']*100:>18.1f}%  │ {bal['prob_sold_well_at_recommended']*100:>18.1f}%  │ {con['prob_sold_well_at_recommended']*100:>18.1f}%  │")
-print(f"│ 💵 Lợi nhuận (VNĐ)     │ {agg['profit']:>18,.0f}   │ {bal['profit']:>18,.0f}   │ {con['profit']:>18,.0f}   │")
-print(f"│ 📈 Margin (%)          │ {agg['profit_margin']*100:>18.2f}%  │ {bal['profit_margin']*100:>18.2f}%  │ {con['profit_margin']*100:>18.2f}%  │")
-print(f"│ 💰 Doanh thu KV (VNĐ)  │ {agg['expected_revenue_at_recommended']:>18,.0f}   │ {bal['expected_revenue_at_recommended']:>18,.0f}   │ {con['expected_revenue_at_recommended']:>18,.0f}   │")
-print(f"│ 💎 Lợi nhuận KV (VNĐ)  │ {agg['expected_profit']:>18,.0f}   │ {bal['expected_profit']:>18,.0f}   │ {con['expected_profit']:>18,.0f}   │")
-print(f"│ 🎯 Trust score         │ {agg.get('trust_recommended', 0):>18.3f}   │ {bal.get('trust_recommended', 0):>18.3f}   │ {con.get('trust_recommended', 0):>18.3f}   │")
-print(f"│ ⚙️  Fallback used       │ {str(agg.get('fallback_used', False)):>20}  │ {str(bal.get('fallback_used', False)):>20}  │ {str(con.get('fallback_used', False)):>20}  │")
-print("└────────────────────────┴──────────────────────┴──────────────────────┴──────────────────────┘")
+print(f"  Giá đề xuất (VNĐ)    {agg['recommended_price']:>18,.0f}    {bal['recommended_price']:>18,.0f}    {con['recommended_price']:>18,.0f}   ")
+print(f"  % Giảm giá           {agg['expected_discount_percent']*100:>18.2f}%   {bal['expected_discount_percent']*100:>18.2f}%   {con['expected_discount_percent']*100:>18.2f}%  ")
+print(f"  Xác suất bán (%)     {agg['prob_sold_well_at_recommended']*100:>18.1f}%   {bal['prob_sold_well_at_recommended']*100:>18.1f}%   {con['prob_sold_well_at_recommended']*100:>18.1f}%  ")
+print(f"  Lợi nhuận (VNĐ)      {agg['profit']:>18,.0f}    {bal['profit']:>18,.0f}    {con['profit']:>18,.0f}   ")
+print(f"  Margin (%)           {agg['profit_margin']*100:>18.2f}%   {bal['profit_margin']*100:>18.2f}%   {con['profit_margin']*100:>18.2f}%  ")
+print(f"  Doanh thu KV (VNĐ)   {agg['expected_revenue_at_recommended']:>18,.0f}    {bal['expected_revenue_at_recommended']:>18,.0f}    {con['expected_revenue_at_recommended']:>18,.0f}   ")
+print(f"  Lợi nhuận KV (VNĐ)   {agg['expected_profit']:>18,.0f}    {bal['expected_profit']:>18,.0f}    {con['expected_profit']:>18,.0f}   ")
+print(f"  Trust score          {agg.get('trust_recommended', 0):>18.3f}    {bal.get('trust_recommended', 0):>18.3f}    {con.get('trust_recommended', 0):>18.3f}   ")
+print(f"   Fallback used        {str(agg.get('fallback_used', False)):>20}   {str(bal.get('fallback_used', False)):>20}   {str(con.get('fallback_used', False)):>20}  ")
+print("")
 
 # VALIDATION: Kiểm tra ràng buộc tỷ lệ bán
 print("\n" + "="*100)
-print("🔍 KIỂM TRA RÀNG BUỘC TỶ LỆ BÁN")
+print(" KIỂM TRA RÀNG BUỘC TỶ LỆ BÁN")
 print("="*100)
 
 prob_agg = agg['prob_sold_well_at_recommended']
@@ -2497,33 +2497,33 @@ prob_bal = bal['prob_sold_well_at_recommended']
 prob_con = con['prob_sold_well_at_recommended']
 prob_baseline = res_base['prob_if_use_input_price_trusted']
 
-print(f"\n📊 Tỷ lệ bán thực tế:")
+print(f"\n Tỷ lệ bán thực tế:")
 print(f"   • AGGRESSIVE:    {prob_agg:.1%}")
 print(f"   • BALANCED:      {prob_bal:.1%}")
 print(f"   • CONSERVATIVE:  {prob_con:.1%}")
 print(f"   • Baseline (price_to_test): {prob_baseline:.1%}")
 
 # Check constraint 1: aggressive >= balanced >= conservative
-print(f"\n✓ Ràng buộc 1: Tỷ lệ bán AGGRESSIVE ≥ BALANCED ≥ CONSERVATIVE")
+print(f"\n Ràng buộc 1: Tỷ lệ bán AGGRESSIVE ≥ BALANCED ≥ CONSERVATIVE")
 if prob_agg >= prob_bal >= prob_con:
-    print(f"   ✅ ĐẠT: {prob_agg:.1%} ≥ {prob_bal:.1%} ≥ {prob_con:.1%}")
+    print(f"    ĐẠT: {prob_agg:.1%} ≥ {prob_bal:.1%} ≥ {prob_con:.1%}")
 else:
-    print(f"   ⚠️  KHÔNG ĐẠT:")
+    print(f"     KHÔNG ĐẠT:")
     if prob_agg < prob_bal:
         print(f"      - AGGRESSIVE ({prob_agg:.1%}) < BALANCED ({prob_bal:.1%})")
     if prob_bal < prob_con:
         print(f"      - BALANCED ({prob_bal:.1%}) < CONSERVATIVE ({prob_con:.1%})")
 
 # Check constraint 2: aggressive & balanced >= baseline
-print(f"\n✓ Ràng buộc 2: Tỷ lệ bán AGGRESSIVE và BALANCED ≥ Baseline")
+print(f"\n Ràng buộc 2: Tỷ lệ bán AGGRESSIVE và BALANCED ≥ Baseline")
 agg_check = prob_agg >= prob_baseline
 bal_check = prob_bal >= prob_baseline
 if agg_check and bal_check:
-    print(f"   ✅ ĐẠT:")
+    print(f"    ĐẠT:")
     print(f"      - AGGRESSIVE: {prob_agg:.1%} ≥ {prob_baseline:.1%}")
     print(f"      - BALANCED:   {prob_bal:.1%} ≥ {prob_baseline:.1%}")
 else:
-    print(f"   ⚠️  KHÔNG ĐẠT:")
+    print(f"     KHÔNG ĐẠT:")
     if not agg_check:
         print(f"      - AGGRESSIVE ({prob_agg:.1%}) < Baseline ({prob_baseline:.1%})")
     if not bal_check:
@@ -2532,78 +2532,78 @@ else:
 # Overall validation
 all_constraints_met = (prob_agg >= prob_bal >= prob_con) and agg_check and bal_check
 if all_constraints_met:
-    print(f"\n🎉 TẤT CẢ RÀNG BUỘC ĐỀU ĐẠT YÊU CẦU!")
+    print(f"\n TẤT CẢ RÀNG BUỘC ĐỀU ĐẠT YÊU CẦU!")
 else:
-    print(f"\n⚠️  CÓ MỘT SỐ RÀNG BUỘC CHƯA ĐẠT - Cần xem xét điều chỉnh")
+    print(f"\n  CÓ MỘT SỐ RÀNG BUỘC CHƯA ĐẠT - Cần xem xét điều chỉnh")
 
 # Detailed explanation
 print("\n" + "="*100)
-print("📝 GIẢI THÍCH CHI TIẾT 3 CHIẾN LƯỢC")
+print(" GIẢI THÍCH CHI TIẾT 3 CHIẾN LƯỢC")
 print("="*100)
 
-print("\n🔴 AGGRESSIVE (Tích cực - Bán nhanh):")
-print("   🎯 Mục tiêu: TỐI ĐA HÓA XÁC SUẤT BÁN")
-print("   ✅ Ưu điểm:")
+print("\n AGGRESSIVE (Tích cực - Bán nhanh):")
+print("    Mục tiêu: TỐI ĐA HÓA XÁC SUẤT BÁN")
+print("    Ưu điểm:")
 print("      - Xác suất bán cao nhất → Bán nhanh, thu hồi vốn nhanh")
 print("      - Phù hợp với hàng tồn kho, thanh lý, cần bán gấp")
 print("      - Chấp nhận giảm giá mạnh để thu hút khách")
-print("   ⚠️  Rủi ro:")
+print("     Rủi ro:")
 print("      - Chấp nhận LỖ lên tới 50% nếu cần")
 print("      - KHÔNG tuân thủ market discount range")
 print("      - Penalty nặng nếu vượt quá market discount (trừ khi có review tốt)")
-print(f"   📊 Kết quả: Giá {agg['recommended_price']:,.0f} VNĐ | Prob {agg['prob_sold_well_at_recommended']*100:.1f}% | Margin {agg['profit_margin']*100:.1f}%")
+print(f"    Kết quả: Giá {agg['recommended_price']:,.0f} VNĐ | Prob {agg['prob_sold_well_at_recommended']*100:.1f}% | Margin {agg['profit_margin']*100:.1f}%")
 
 print("\n🟡 BALANCED (Cân bằng - Tối ưu tổng thể):")
-print("   🎯 Mục tiêu: CÂN BẰNG TỐI ƯU giữa TỶ LỆ BÁN và DOANH THU")
-print("   ✅ Ưu điểm:")
+print("    Mục tiêu: CÂN BẰNG TỐI ƯU giữa TỶ LỆ BÁN và DOANH THU")
+print("    Ưu điểm:")
 print("      - Trade-off thông minh: 50% tỷ lệ bán + 50% doanh thu kỳ vọng")
 print("      - Khuyến khích nằm trong MARKET RANGE (giá + discount)")
 print("      - Sweet spot: Giá & discount ở mức trung bình (40-60%) → Buff +5-10%")
 print("      - TUÂN THỦ market price range và discount range")
 print("      - Có thể đánh đổi linh hoạt để đạt cân bằng tốt nhất")
-print("   ⚠️  Rủi ro:")
+print("     Rủi ro:")
 print("      - Chấp nhận lỗ tối đa 10% (ưu tiên)")
-print("   💡 Phù hợp: Đa số tình huống bán hàng thông thường, muốn cân bằng")
-print(f"   📊 Kết quả: Giá {bal['recommended_price']:,.0f} VNĐ | Prob {bal['prob_sold_well_at_recommended']*100:.1f}% | Margin {bal['profit_margin']*100:.1f}%")
+print("    Phù hợp: Đa số tình huống bán hàng thông thường, muốn cân bằng")
+print(f"    Kết quả: Giá {bal['recommended_price']:,.0f} VNĐ | Prob {bal['prob_sold_well_at_recommended']*100:.1f}% | Margin {bal['profit_margin']*100:.1f}%")
 
 print("\n🟢 CONSERVATIVE (Thận trọng - Tối đa doanh thu):")
-print("   🎯 Mục tiêu: TỐI ĐA HÓA DOANH THU KỲ VỌNG (prob × price)")
-print("   ✅ Ưu điểm:")
+print("    Mục tiêu: TỐI ĐA HÓA DOANH THU KỲ VỌNG (prob × price)")
+print("    Ưu điểm:")
 print("      - Tối đa hóa doanh thu kỳ vọng, không chỉ lợi nhuận")
 print("      - Giữ giá CAO nhưng vẫn đảm bảo xác suất bán hợp lý")
 print("      - Phù hợp hàng cao cấp, có thương hiệu, độc quyền")
-print("   ⚠️  Rủi ro:")
+print("     Rủi ro:")
 print("      - Xác suất bán có thể thấp hơn AGGRESSIVE và BALANCED")
 print("      - Giảm giá ít hơn, lệch khỏi disc_low quá 20% sẽ bị phạt")
 print("      - Penalty nặng nếu thiếu review tốt")
-print("   💡 Chỉ dùng khi: Sản phẩm độc đáo, ít cạnh tranh, có review tốt")
-print(f"   📊 Kết quả: Giá {con['recommended_price']:,.0f} VNĐ | Prob {con['prob_sold_well_at_recommended']*100:.1f}% | Revenue KV {con['expected_revenue_at_recommended']:,.0f}")
+print("    Chỉ dùng khi: Sản phẩm độc đáo, ít cạnh tranh, có review tốt")
+print(f"    Kết quả: Giá {con['recommended_price']:,.0f} VNĐ | Prob {con['prob_sold_well_at_recommended']*100:.1f}% | Revenue KV {con['expected_revenue_at_recommended']:,.0f}")
 
 # Recommendation
 print("\n" + "="*100)
-print("💡 KHUYẾN NGHỊ LỰA CHỌN CHIẾN LƯỢC")
+print(" KHUYẾN NGHỊ LỰA CHỌN CHIẾN LƯỢC")
 print("="*100)
 
 # Auto recommend based on results
 if user_input['comment_count'] and user_input['comment_count'] >= 20 and user_input['rating'] and user_input['rating'] >= 4.5:
-    print("\n✨ KHUYẾN NGHỊ: 🟢 CONSERVATIVE hoặc 🟡 BALANCED")
+    print("\n KHUYẾN NGHỊ: 🟢 CONSERVATIVE hoặc 🟡 BALANCED")
     print("   Lý do: Sản phẩm có review tốt (≥20 comments, rating ≥4.5)")
     print("   → Có thể tối đa hóa doanh thu hoặc cân bằng tối ưu")
 elif agg['profit_margin'] < -0.3:
-    print("\n✨ KHUYẾN NGHỊ: 🟡 BALANCED")
+    print("\n KHUYẾN NGHỊ: 🟡 BALANCED")
     print("   Lý do: Aggressive strategy lỗ quá nhiều (>30%)")
     print("   → Nên chọn balanced để cân bằng giữa tỷ lệ bán và doanh thu")
 elif bal['prob_sold_well_at_recommended'] < 0.3:
-    print("\n✨ KHUYẾN NGHỊ: 🔴 AGGRESSIVE")
+    print("\n KHUYẾN NGHỊ:  AGGRESSIVE")
     print("   Lý do: Xác suất bán của balanced thấp (<30%)")
     print("   → Cần giảm giá mạnh hơn để tăng khả năng bán")
 else:
-    print("\n✨ KHUYẾN NGHỊ: 🟡 BALANCED")
+    print("\n KHUYẾN NGHỊ: 🟡 BALANCED")
     print("   Lý do: Chiến lược cân bằng phù hợp nhất với tình huống hiện tại")
     print("   → Tối ưu doanh thu kỳ vọng, rủi ro vừa phải")
 
 print("\n" + "-" * 100)
-print("📦 MỘT SỐ SẢN PHẨM TƯƠNG TỰ (sau lọc category + outlier):")
+print(" MỘT SỐ SẢN PHẨM TƯƠNG TỰ (sau lọc category + outlier):")
 if res_base.get('similar_products_filtered') is not None:
     try:
         sim_display = res_base['similar_products_filtered'][[
@@ -2616,5 +2616,5 @@ else:
     print("Không tìm thấy sản phẩm tương tự.")
 
 print("\n" + "="*100)
-print("✅ HOÀN THÀNH SO SÁNH 3 CHIẾN LƯỢC TỐI ƯU GIÁ!")
+print(" HOÀN THÀNH SO SÁNH 3 CHIẾN LƯỢC TỐI ƯU GIÁ!")
 print("="*100)

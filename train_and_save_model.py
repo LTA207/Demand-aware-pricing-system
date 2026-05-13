@@ -51,7 +51,7 @@ MODEL_SAVE_PATH = './models'
 # ============================================================
 print("\n--- Loading data ---")
 df = pd.read_csv(DATA_PATH)
-print(f"✅ Loaded {len(df)} products")
+print(f" Loaded {len(df)} products")
 
 # Check required columns
 required_cols = ['name', 'sold', 'category_group', 'store_name', 'price', 'original_price']
@@ -101,10 +101,10 @@ df['store_processed'] = df['store_name'].apply(
     lambda x: x if x in top_stores else 'OtherStore'
 )
 
-print(f"✅ After preprocessing: {len(df)} samples")
-print(f"✅ Category groups (processed): {df['category_group_processed'].nunique()}")
-print(f"✅ Top stores: {len(top_stores)}")
-print(f"✅ Sold well distribution: {df['is_sold_well'].value_counts().to_dict()}")
+print(f" After preprocessing: {len(df)} samples")
+print(f" Category groups (processed): {df['category_group_processed'].nunique()}")
+print(f" Top stores: {len(top_stores)}")
+print(f" Sold well distribution: {df['is_sold_well'].value_counts().to_dict()}")
 
 
 # ============================================================
@@ -118,8 +118,8 @@ df_train_full, df_test_holdout = train_test_split(
     stratify=df['is_sold_well']
 )
 
-print(f"✅ Train size: {len(df_train_full)}")
-print(f"✅ Holdout test size: {len(df_test_holdout)}")
+print(f" Train size: {len(df_train_full)}")
+print(f" Holdout test size: {len(df_test_holdout)}")
 
 
 # ============================================================
@@ -143,9 +143,9 @@ embs_test = embs_all[test_orig_idx]
 df_train_full = df_train_full.reset_index(drop=True)
 df_test_holdout = df_test_holdout.reset_index(drop=True)
 
-print(f"✅ Embeddings computed: {emb_dim} dimensions")
-print(f"✅ Train embeddings: {embs_train.shape}")
-print(f"✅ Test embeddings: {embs_test.shape}")
+print(f" Embeddings computed: {emb_dim} dimensions")
+print(f" Train embeddings: {embs_train.shape}")
+print(f" Test embeddings: {embs_test.shape}")
 
 
 # ============================================================
@@ -498,7 +498,7 @@ y_final = df_train_full['is_sold_well'].values
 clf_final = RandomForestClassifier(n_estimators=200, random_state=RANDOM_STATE, n_jobs=-1, class_weight='balanced')
 clf_final.fit(X_final, y_final)
 
-print("✅ Final model trained on TRAIN set. Artifacts ready:")
+print(" Final model trained on TRAIN set. Artifacts ready:")
 print("   - nn_final")
 print("   - ohe_final")
 print("   - scaler_final")
@@ -544,10 +544,10 @@ artifacts = {
 # Save main artifacts
 artifact_path = os.path.join(MODEL_SAVE_PATH, 'model_artifacts.pkl')
 joblib.dump(artifacts, artifact_path)
-print(f"💾 Model artifacts saved to: {artifact_path}")
+print(f" Model artifacts saved to: {artifact_path}")
 
 # Save SBERT model separately (optional - can be reloaded from HuggingFace)
-print(f"ℹ️  SBERT model '{SBERT_MODEL_NAME}' will be reloaded from HuggingFace during inference")
+print(f"ℹ  SBERT model '{SBERT_MODEL_NAME}' will be reloaded from HuggingFace during inference")
 
 # Save metadata
 metadata = {
@@ -562,16 +562,16 @@ metadata = {
 
 metadata_path = os.path.join(MODEL_SAVE_PATH, 'model_metadata.pkl')
 joblib.dump(metadata, metadata_path)
-print(f"💾 Model metadata saved to: {metadata_path}")
+print(f" Model metadata saved to: {metadata_path}")
 
 
 # ============================================================
 # SUMMARY
 # ============================================================
 print("\n" + "=" * 80)
-print("✅ TRAINING COMPLETE!")
+print(" TRAINING COMPLETE!")
 print("=" * 80)
-print(f"\n📊 Training Summary:")
+print(f"\n Training Summary:")
 print(f"   - Train size: {len(df_train_full)}")
 print(f"   - Test size: {len(df_test_holdout)}")
 print(f"   - OOF AUC: {overall_auc:.4f}")
@@ -579,11 +579,11 @@ print(f"   - Features: {len(X_final.columns)}")
 print(f"   - Categories: {len(major_categories)}")
 print(f"   - Top stores: {len(top_stores)}")
 
-print(f"\n💾 Models saved to:")
+print(f"\n Models saved to:")
 print(f"   - {artifact_path}")
 print(f"   - {metadata_path}")
 
-print(f"\n🚀 Next steps:")
+print(f"\n Next steps:")
 print(f"   1. Test inference with: python test_inference.py")
 print(f"   2. Update Flask API to use these artifacts")
 print(f"   3. Run: cd api && python predict_api.py")
